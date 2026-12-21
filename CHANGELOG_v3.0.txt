@@ -1,0 +1,35 @@
+MR FOOTBALL 27 — v3.0 FULL RESTORE + EXPANSION
+Base: supplied project archive / previous v3 additive build. Existing gameplay data, players, event databases, save keys and native systems are retained.
+
+Restoration and regression fixes
+- Restored the original v2.9 card appearance as the default. Card Studio designs apply per player; global application is now opt-in.
+- Fixed the store renderer so an empty editor pack configuration never clears the original store.
+- Seeded the editor with the original Elite, Gold and Starter packs so they can be edited or disabled rather than removed.
+- Restored three-day daily quest rotation and weekly quest rotation; editor imports all native rotation sets and exposes their rotation groups.
+- Fixed pack duplicate fallback: duplicates are possible only after unique players in the selected range are exhausted.
+- Native rotating Winter/New Year tournaments remain visible when custom tournaments are added; custom cups are additive.
+- Career transfers now allow selling/listing/accepting an offer with 16 players, retaining a 15-player minimum.
+- Fixed the live career match start crash caused by tactics variables being read before initialization.
+
+Version 3.0 systems retained
+- MR EDITOR, MR CARD STUDIO and MR EVENT PLAYERS.
+- Five-season career, player ageing/development/retirement and nationality-aware academy generation.
+- AI club world simulation, transfer/manager changes and persistent world state.
+- Season archive and career history.
+- Custom tournaments with 4/8/16/32 participants and independent visual themes.
+- Career position-fit ratings, tactical persistence, lineup/bench tools and transfer information.
+- Mobile touch target and layout improvements.
+
+Compatibility
+- Original localStorage save keys are not renamed or deleted.
+- Original player database and event player data are retained.
+- Editor export preserves the src/ folder structure.
+
+QA performed
+- JavaScript syntax checks for game/editor scripts.
+- ZIP integrity and required-file checks.
+- Static regression checks for store fallback, quest rotation, additive tournament definitions, opt-in card skin, sale threshold and live-match TDZ fix.
+- Browser/physical-device manual playtesting is not available in this environment; keep a backup of important saves before updating.
+
+
+HOTFIX v3.0.1 — исправлена работа кнопок наборов магазина после экспорта из MR EDITOR: добавлен делегированный обработчик кликов для динамически перерисовываемых .pack-buy кнопок.

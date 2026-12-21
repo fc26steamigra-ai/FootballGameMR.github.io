@@ -1,0 +1,8 @@
+#extraTools,.studio-grid{padding:16px;border:1px solid #ffffff20;background:#102239;border-radius:16px;margin:12px auto}
+#cardStudioPanel .studio-grid{display:grid;grid-template-columns:minmax(220px,32%) 1fr;gap:14px;align-items:start}
+#cardStudioPanel .studio-preview{position:sticky;top:10px;padding:8px;align-self:start}
+#cardStudioPanel button,#extraTools button{min-height:43px;background:#203956;color:white;padding:10px;border:1px solid #ffffff24;border-radius:10px;cursor:pointer}
+#cardStudioPanel .add,#extraTools #liveHome{background:#94f3c8;color:#12333a}
+#cardStudioPanel .row,#extraTools .row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#cardStudioPanel .studio-controls,#cardStudioPanel label,#cardStudioPanel input,#cardStudioPanel select{min-width:0;max-width:100%}#cardStudioPanel .item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#artStatus{color:#91f5ca;font-size:14px}
+@media(max-width:760px){#cardStudioPanel .studio-grid{grid-template-columns:minmax(0,1fr);padding:8px}#cardStudioPanel .studio-preview{position:static}#studioPreview{max-width:182px}#cardStudioPanel .item-grid,#extraTools .item-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#workspace,.pane,#extraTools{min-width:0;max-width:100%}#extraTools input{max-width:100%}}
