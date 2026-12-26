@@ -7,6 +7,26 @@ function mrPrice(p){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>Number(n||0).toLocaleString('ru-RU');
 const STORE_KEY='fcuc_winter_save_v2';
+const CLUB_RESET_KEY = 'mr27_club_reset_generation';
+const clubSaveKeys = [STORE_KEY, 'mr_football_27_save_backup_v1', STORE_KEY+'_backup_before_v12', 'fcuc_winter_save_v5', 'fcuc_winter_save_v4', 'fcuc_winter_save_v3'];
+let clubGeneration;
+try {clubGeneration=localStorage.getItem(CLUB_RESET_KEY);} catch {}
+function mayWriteClubSave(){
+ try {return clubGeneration===localStorage.getItem(CLUB_RESET_KEY);} catch {return false;}
+}
+function resetClubSave(){
+ if(!confirm('Сбросить состав, валюты и прогресс клуба?'))return;
+ try {
+  const generation=Date.now()+'-'+Math.random();
+  localStorage.setItem(CLUB_RESET_KEY,generation);
+  for(const key of clubSaveKeys)localStorage.removeItem(key);
+  clubGeneration=generation;
+  state=freshState();
+  save();
+  location.reload();
+ } catch {toast('Сброс не выполнен. Проверь доступ к сохранениям браузера.');}
+}
+
 const FCUC_HAD_PREVIOUS_SAVE=(()=>{try{return !!(localStorage.getItem(STORE_KEY)||localStorage.getItem('fcuc_winter_save_v5')||localStorage.getItem('mr_football_27_save_backup_v1'));}catch(e){return false;}})();
 const defaultPlayers=[
  {id:'p01',name:'Алексей Морозов',pos:'GK',ovr:58,club:'Frost United',price:0},
@@ -55,7 +75,7 @@ function loadState(){
  for(const key of ['fcuc_winter_save_v5','fcuc_winter_save_v4','fcuc_winter_save_v3']){try{const raw=localStorage.getItem(key);if(!raw)continue;const parsed=JSON.parse(raw),saved=parsed.state||parsed;if(saved&&Array.isArray(saved.players)&&Array.isArray(saved.startingXI)){console.info('Recovering legacy career from',key);return {...freshState(),...saved};}}catch(e){console.warn('Legacy save read error for',key,e);}}
  return freshState();
 }
-function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));let el=$('#saveStatus');if(el)el.textContent='СОХРАНЕНО';}catch(e){toast('Не удалось сохранить: память браузера недоступна');}}
+function save(){if(!mayWriteClubSave())return;try{localStorage.setItem(STORE_KEY,JSON.stringify(state));let el=$('#saveStatus');if(el)el.textContent='СОХРАНЕНО';}catch(e){toast('Не удалось сохранить: память браузера недоступна');}}
 function toast(t){let el=$('#toast');if(!el)return;el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300);}
 function modal(title,txt,extra=''){let el=$('#modal');$('#modalTitle').textContent=title;$('#modalText').textContent=txt;let body=$('#modalExtra');if(body)body.innerHTML=extra;el.classList.add('show');}
 function closeModal(){$('#modal').classList.remove('show');}
@@ -93,7 +113,6 @@ $('#matchSubs')?.addEventListener('click',openMatchSubs);$('#matchFormation')?.a
 function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // Player data import accepts JSON array or CSV: name,pos,ovr,price,club. This is the intended path for the user's 1,000-player database.
 $('#playerImport')?.addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let text=await file.text(),rows;if(file.name.toLowerCase().endsWith('.json'))rows=JSON.parse(text);else{let lines=text.split(/\r?\n/).filter(Boolean);rows=lines.slice(1).map(line=>{let [name,pos,ovr,price,club]=line.split(',');return {name,pos,ovr:+ovr,price:+price||0,club:club||'Imported'};});}if(!Array.isArray(rows))throw Error('Ожидается массив игроков');let added=0;rows.forEach((p,i)=>{if(!p.name||!p.pos||!Number(p.ovr))return;let id='imp_'+Date.now()+'_'+i;state.market.push({id,name:String(p.name),pos:String(p.pos).toUpperCase(),ovr:Math.max(40,Math.min(99,+p.ovr)),price:Math.max(0,+p.price||Math.round((+p.ovr)**3*80)),club:p.club||'Imported'});added++;});save();renderMarket();toast('Импортировано игроков: '+added);}catch(err){modal('ОШИБКА ИМПОРТА','Проверь JSON/CSV. Для CSV нужны колонки name,pos,ovr,price,club.');}e.target.value='';});
-$('#resetSave')?.addEventListener('click',()=>{if(!confirm('Удалить сохранение и начать заново?'))return;localStorage.removeItem(STORE_KEY);state=freshState();save();location.reload();});
 // Weekly reset on Monday; progress and claims are refreshed, currencies and club remain.
 function checkWeek(){let d=new Date(),monday=new Date(d);monday.setHours(0,0,0,0);monday.setDate(d.getDate()-((d.getDay()+6)%7));let key=monday.toISOString().slice(0,10);if(state.weekStart!==key){state.weekStart=key;state.weeklyProgress={matches:0,goals:0,packs:0,wins:0,buys:0,eventPoints:0};state.weeklyClaimed=[];save();}}
 checkWeek();if($('#formation'))$('#formation').value=state.formation;$$('.styles button').forEach(b=>b.classList.toggle('selected',b.textContent===state.style));if($('#matchFormation'))$('#matchFormation').value=state.formation;if($('#matchStyle'))$('#matchStyle').value=state.style;
@@ -823,7 +842,12 @@ const saveClubV07=$('#saveClubSettings');saveClubV07?.addEventListener('click',(
 
 // Full reset must remove both current and legacy save keys, otherwise an old
 // migration could silently restore the career after the user deletes it.
-const fcucV07ResetHandler=e=>{if(!e.target.closest('#resetSave,#resetSaveSettings'))return;e.preventDefault();e.stopImmediatePropagation();if(!confirm('Полностью удалить карьеру, валюты, состав и все настройки? Это действие нельзя отменить.'))return;try{localStorage.removeItem(STORE_KEY);localStorage.removeItem(FCUC_V06_OLD_SAVE_KEY);localStorage.removeItem('fcuc_winter_save_v4');localStorage.removeItem('fcuc_winter_save_v3');}catch(err){}location.reload();};document.addEventListener('click',fcucV07ResetHandler,true);
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#resetSave,#resetSaveSettings'))return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ resetClubSave();
+},true);
 
 // Keep the chosen formation/style in sync between squad and match screens.
 $('#formation')?.addEventListener('change',e=>{state.formation=e.target.value;if($('#matchFormation'))$('#matchFormation').value=state.formation;save();drawSquad();updateOverall();});
@@ -2609,6 +2633,7 @@ save=function(){
   const payload=JSON.stringify(state);
   if(payload.length<100)throw new Error('Пустое сохранение');
   // Write and verify primary key before reporting success.
+  if(!mayWriteClubSave())return;
   localStorage.setItem(STORE_KEY,payload);
   if(localStorage.getItem(STORE_KEY)!==payload)throw new Error('Основное сохранение не прошло проверку чтения');
   // Keep a second independent copy. Failure here does not invalidate primary.
@@ -3160,7 +3185,7 @@ function mrV21RenderMarket(){
  const rules={all:()=>true,GK:p=>p.pos==='GK',DEF:p=>['CB','LB','RB'].includes(p.pos),MID:p=>['CDM','CM','CAM','LM','RM'].includes(p.pos),ATT:p=>['ST','LW','RW'].includes(p.pos)};
  let rows=state.market.filter(p=>(!window.seriesFilter||(seriesFilter==='base'?p.source!=='event-transfer':p.source==='event-transfer'&&(seriesFilter==='event'||p.event===seriesFilter)))&&(rules[pos]||rules.all)(p.pos)&&(!q||`${p.name} ${p.pos} ${p.club||''} ${p.realClub||''}`.toLocaleLowerCase().includes(q)));
  rows.sort((a,b)=>sort==='rating-asc'?(+a.ovr||0)-(+b.ovr||0):sort==='price-asc'?mrPrice(a)-mrPrice(b):sort==='price-desc'?mrPrice(b)-mrPrice(a):(+b.ovr||0)-(+a.ovr||0));
- grid.innerHTML=rows.slice(0,250).map(p=>{const owned=(state.players||[]).some(x=>((p.source==='event-transfer'||x.eventKey)?x.eventKey===p.id:String(x.name||'').toLocaleLowerCase()===String(p.name||'').toLocaleLowerCase()));return `<article class="market-card">${MRCards.html(p)}<div class="card-info"><b>${fcucSafeText(p.name)}</b><small>${fcucSafeText(p.club||p.realClub||'Свободный агент')} · ${p.age||'—'} лет</small><div class="price-row"><span>● ${fmt(mrPrice(p))}</span><button data-mr-v21-buy="${escapeHTML(p.id)}" ${owned?'disabled':''}>${owned?'УЖЕ В КЛУБЕ':'КУПИТЬ'}</button></div></div></article>`;}).join('')||'<p class="muted">Игроки не найдены. Измени поиск или фильтр.</p>';
+ grid.innerHTML=rows.slice(0,60).map(p=>{const owned=(state.players||[]).some(x=>((p.source==='event-transfer'||x.eventKey)?x.eventKey===p.id:String(x.name||'').toLocaleLowerCase()===String(p.name||'').toLocaleLowerCase()));return `<article class="market-card">${MRCards.html(p)}<div class="card-info"><b>${fcucSafeText(p.name)}</b><small>${fcucSafeText(p.club||p.realClub||'Свободный агент')} · ${p.age||'—'} лет</small><div class="price-row"><span>● ${fmt(mrPrice(p))}</span><button data-mr-v21-buy="${escapeHTML(p.id)}" ${owned?'disabled':''}>${owned?'УЖЕ В КЛУБЕ':'КУПИТЬ'}</button></div></div></article>`;}).join('')||'<p class="muted">Игроки не найдены. Измени поиск или фильтр.</p>';
  const count=$('#marketCount');if(count)count.textContent=`Найдено карточек: ${rows.length} из ${state.market.length}`;
 }
 renderMarket=mrV21RenderMarket;

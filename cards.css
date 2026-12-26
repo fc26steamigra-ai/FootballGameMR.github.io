@@ -18,3 +18,5 @@
 .prStats{position:absolute;inset:78% 6% auto;grid-template-columns:repeat(6,1fr);padding-top:4%;border-top:1px solid var(--c);gap:0}.prStats b,.prStats small{display:block;font:800 6.7cqw/1.2 Arial}.prStats small{font-size:3.9cqw;color:var(--c)}
 #studioPreview [data-layer]{touch-action:none;cursor:grab;user-select:none}#studioPreview img,#studioPreview svg{pointer-events:none}#studioPreview{width:min(235px,90%);margin:auto}#studioPreview .proCard{width:100%}.studio-preview{min-width:0}
 @media(prefers-reduced-motion:reduce){.prLight{animation:none;display:none}}.mrLite .prLight{display:none}.mrLite .proCard{filter:none}
+
+.proCard .prLight{animation-play-state:paused}.page.active .proCard:hover .prLight{animation-play-state:running}@media(max-width:850px){.prLight{display:none}.proCard{filter:none!important}.prFace{box-shadow:none!important}}

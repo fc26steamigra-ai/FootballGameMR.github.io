@@ -102,7 +102,7 @@ modal=function(title,txt,extra){
  function next(){if(!q('#modal').classList.contains('show')||i===steps.length){clearInterval(timer);stage.remove();q('#modal').classList.remove('unpack');card.classList.add('leveled');if(q('#modal').classList.contains('show'))tone(+d.rating>=85?990:660);return}stage.textContent=steps[i];tone(245*1.25**i++);}
  stage.onclick=()=>{i=steps.length;next()};next();timer=setInterval(next,620)
 };
-document.addEventListener('click',()=>requestAnimationFrame(()=>{if(q('#home.active'))dashboard()}));
+
 let swipe;
 document.addEventListener('touchstart',e=>{swipe=e.touches.length===1&&!e.target.closest('button,input,select,nav,.modal-bg,.pitch,.mr-career-panel')&&e.target.closest('#home,#market,#store')?e.touches[0]:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!swipe)return;const p=e.changedTouches[0],dx=p.clientX-swipe.clientX,dy=p.clientY-swipe.clientY;swipe=null;if(Math.abs(dx)>95&&Math.abs(dy)<40){const pages=['home','market','store'],idx=pages.indexOf(q('.page.active')?.id);if(idx>=0)navigate(pages[(idx+(dx<0?1:2))%3])}},{passive:true});
