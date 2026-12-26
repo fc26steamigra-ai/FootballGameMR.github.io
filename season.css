@@ -26,3 +26,14 @@ body{background:radial-gradient(ellipse at 80% 0,#223059,transparent 55%),#080d1
 @media(max-width:600px){#newYearCardsPreview,#eventPlayerMarket{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}#eventPlayerMarket .event-market-card{padding:5px}.iceBox{min-width:0}.main .page-title{padding:10px}.iceRow button{font-size:12px}}
 
 .mr-league-table .realBadge{width:24px;height:24px;vertical-align:middle}.mr-club-picker .realBadge{display:block;margin:auto}#pitch .player:hover{scale:1.07;z-index:10}#eventPlayerMarket .proCard .prRating strong{color:white}#eventPlayerMarket .proCard .prText b{color:white}
+.lineup-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:13px}
+.lineup-controls button{min-height:44px;padding:8px 12px}
+#pitch .player{touch-action:none}
+#pitch .player[aria-pressed="true"]{outline:2px solid #afffcd;outline-offset:3px;z-index:11}
+@media(max-width:850px){
+ #squad .squad-layout{grid-template-columns:minmax(0,1fr)!important}
+ #squad .pitch-panel{min-width:0}
+ #pitch .player{display:block!important;visibility:visible!important;opacity:1!important;width:clamp(44px,17%,81px)!important;height:auto!important;aspect-ratio:5/7;contain:none;overflow:visible}
+ #pitch .player .proCard{display:block!important;position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:none}
+ #pitch .player .prFace{display:block!important;visibility:visible!important}
+}

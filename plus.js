@@ -34,25 +34,83 @@ function dashboard(){
 }
 if(/^#[a-f0-9]{6}$/i.test(settings.tint))document.documentElement.style.setProperty('--pro',settings.tint);
 const draw=drawSquad;
-drawSquad=function(){draw();dashboard();all('#pitch .player').forEach((el,i)=>{const p=playerById(state.startingXI[i]);el.dataset.slot=i;if(!p)return;el.dataset.pos=p.pos;el.innerHTML=MRCards.html(p);el.classList.toggle('weary',!!p.hurt||p.tired>=70);el.draggable=false})};
+const pitch=q('#pitch');
+let selectedSlot=null, move=null, blockClick=false;
+pitch.insertAdjacentHTML('beforebegin','<div class="lineup-controls"><p id="lineupHint" aria-live="polite"></p><button id="lineupBench" type="button" disabled>Замена из запаса</button></div>');
+function updateLineupSelection(){
+ const player=selectedSlot===null?null:playerById(state.startingXI[selectedSlot]);
+ q('#lineupHint').textContent=player?player.name+' выбран. Коснись второй карточки для обмена.':'Коснись двух карточек или перетащи игрока.';
+ q('#lineupBench').disabled=!player||match.active;
+ all('#pitch [data-slot]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.slot)===selectedSlot)));
+}
+function swapSlots(first,second){
+ if(match.active||first===second||!state.startingXI[first]||!state.startingXI[second])return;
+ const players=state.startingXI;
+ [players[first],players[second]]=[players[second],players[first]];
+ selectedSlot=null;
+ save();
+ drawSquad();
+}
+drawSquad=function(){
+ draw();
+ dashboard();
+ all('#pitch .player').forEach((el,i)=>{
+  const p=playerById(state.startingXI[i]);
+  if(!p)return;
+  el.dataset.slot=i;
+  el.dataset.pos=p.pos;
+  el.setAttribute('aria-label',p.name+' · '+p.pos+' · '+p.ovr);
+  el.innerHTML=MRCards.html(p);
+  el.classList.toggle('weary',!!p.hurt||p.tired>=70);
+  el.draggable=false;
+ });
+ updateLineupSelection();
+};
 drawSquad();
-let move,blockClick=false;const pitch=q('#pitch');
+q('#lineupBench').onclick=()=>{
+ if(selectedSlot===null||match.active)return;
+ const i=selectedSlot;
+ selectedSlot=null;
+ updateLineupSelection();
+ selectSquadPlayer(i);
+};
 pitch.addEventListener('pointerdown',e=>{
- const el=e.target.closest('[data-slot]');if(!el||e.button!==0||match.active||move)return;
- el.setPointerCapture(e.pointerId);move={el,x:e.clientX,y:e.clientY,id:e.pointerId};
+ const el=e.target.closest('[data-slot]');
+ if(!el||e.button!==0||match.active||move)return;
+ el.setPointerCapture(e.pointerId);
+ move={el,x:e.clientX,y:e.clientY,id:e.pointerId};
 });
 pitch.addEventListener('pointermove',e=>{
- if(!move||move.id!==e.pointerId)return;const {el,x,y}=move;if(Math.hypot(e.clientX-x,e.clientY-y)<8&&!move.drag)return;
- move.drag=true;el.style.translate=(e.clientX-x)+'px '+(e.clientY-y)+'px';el.style.zIndex=12;
+ if(!move||move.id!==e.pointerId)return;
+ const {el,x,y}=move;
+ if(Math.hypot(e.clientX-x,e.clientY-y)<8&&!move.drag)return;
+ move.drag=true;
+ el.style.translate=(e.clientX-x)+'px '+(e.clientY-y)+'px';
+ el.style.zIndex=12;
 });
 function drop(e){
- if(!move||move.id!==e.pointerId)return;const {el,drag}=move;move=null;el.style.translate='';el.style.zIndex='';
- if(!drag||e.type!=='pointerup')return;blockClick=true;setTimeout(()=>blockClick=false,250);
- const dest=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x!==el&&x.matches('#pitch [data-slot]'));if(!dest)return;
- const i=+el.dataset.slot,j=+dest.dataset.slot,a=state.startingXI;[a[i],a[j]]=[a[j],a[i]];save();drawSquad()
+ if(!move||move.id!==e.pointerId)return;
+ const {el,drag}=move;
+ move=null;
+ el.style.translate='';
+ el.style.zIndex='';
+ if(!drag||e.type!=='pointerup')return;
+ blockClick=true;
+ setTimeout(()=>blockClick=false,250);
+ const dest=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest('#pitch [data-slot]')).find(x=>x&&x!==el);
+ if(dest)swapSlots(+el.dataset.slot,+dest.dataset.slot);
 }
 for(const t of ['pointerup','pointercancel','lostpointercapture'])pitch.addEventListener(t,drop);
-pitch.addEventListener('click',e=>{if(blockClick)e.stopImmediatePropagation()},true);
+pitch.addEventListener('click',e=>{
+ const el=e.target.closest('[data-slot]');
+ if(!el)return;
+ e.stopImmediatePropagation();
+ if(blockClick||match.active)return;
+ const slot=+el.dataset.slot;
+ if(selectedSlot!==null&&selectedSlot!==slot){swapSlots(selectedSlot,slot);return;}
+ selectedSlot=selectedSlot===slot?null:slot;
+ updateLineupSelection();
+},true);
 const stats=p=>p.pos==='GK'?['DIV','HAN','KIC','REF','SPD','POS']:['PAC','SHO','PAS','DRI','DEF','PHY'];
 function lab(first,second){
  let list=state.players.slice().sort((a,b)=>b.ovr-a.ovr);const a=playerById(first)||list[0],b=playerById(second)||list.find(x=>x!==a)||a;if(!a)return;
