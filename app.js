@@ -71,7 +71,20 @@ function loadState(){
  // Old migration files must never roll a newer career backwards.
  const current=[];
  for(const key of [STORE_KEY,'mr_football_27_save_backup_v1']){try{const raw=localStorage.getItem(key);if(!raw)continue;const parsed=JSON.parse(raw),saved=parsed.state||parsed;if(saved&&Array.isArray(saved.players)&&Array.isArray(saved.startingXI))current.push({key,saved,stamp:Date.parse(saved.lastSavedAt||parsed.exportedAt||'')||0});}catch(e){console.warn('Save read error for',key,e);}}
- if(current.length){current.sort((a,b)=>b.stamp-a.stamp);const best=current[0];console.info('Loaded current career from',best.key);return {...freshState(),...best.saved};}
+ if(current.length){
+  current.sort((a,b)=>b.stamp-a.stamp);
+  const best=current[0],merged={...freshState(),...best.saved};
+  // An older mirror may contain fields added by another release. Recover only
+  // missing fields: currencies, sold players and completed matches are not additive.
+  const fillMissing=(target,source)=>{
+   for(const [key,value] of Object.entries(source)){
+    if(target[key]===undefined||target[key]===null)target[key]=value;
+    else if(value&&typeof value==='object'&&!Array.isArray(value)&&target[key]&&typeof target[key]==='object'&&!Array.isArray(target[key]))fillMissing(target[key],value);
+   }
+  };
+  for(const copy of current.slice(1))fillMissing(merged,copy.saved);
+  console.info('Loaded current career from',best.key);return merged;
+ }
  for(const key of ['fcuc_winter_save_v5','fcuc_winter_save_v4','fcuc_winter_save_v3']){try{const raw=localStorage.getItem(key);if(!raw)continue;const parsed=JSON.parse(raw),saved=parsed.state||parsed;if(saved&&Array.isArray(saved.players)&&Array.isArray(saved.startingXI)){console.info('Recovering legacy career from',key);return {...freshState(),...saved};}}catch(e){console.warn('Legacy save read error for',key,e);}}
  return freshState();
 }
@@ -1231,7 +1244,8 @@ Object.assign(window,{fcucV08PathRewards,fcucV08RenderPath,fcucV08AutoSubs});
    ============================================================ */
 (function(){
 'use strict';
-const V09_WINTER_END='2027-01-25', V09_NY_START='2026-12-10', V09_NY_END='2027-01-05';
+const [V09_NY_START,V09_NY_END]=WinterCalendar.ranges.newyear;
+const V09_WINTER_END=WinterCalendar.ranges.winter[1];
 const v09Date=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const v09Monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const v09Test=()=>!!state.newYearTestMode;
@@ -1324,7 +1338,7 @@ document.addEventListener('click',e=>{
 // Entering the New Year page temporarily applies its red/green holiday skin.
 const v09NavigateBase=navigate;
 navigate=function(page){if(page!=='newyear')document.body.classList.remove('newyear-theme');v09NavigateBase(page);if(page==='newyear'){if(!v09NYUnlock()||v09NYExpired()){toast('New Year Event откроется 10 декабря 2026 года.');v09NavigateBase('event');return;}document.body.classList.add('newyear-theme');v09RenderNY();}};
-$('#openNewYear')?.addEventListener('click',()=>{if(!v09NYUnlock()||v09NYExpired()){toast('Событие откроется 10 декабря 2026 года.');return;}navigate('newyear');});
+$('#openNewYear')?.addEventListener('click',()=>{if(!v09NYUnlock()||v09NYExpired()){toast('Событие откроется 21 декабря 2026 года.');return;}navigate('newyear');});
 $('#backToWinter')?.addEventListener('click',()=>navigate('event'));
 
 // Match simulation is removed. The live match clock runs at 1X or 3X only.
@@ -1344,7 +1358,7 @@ const v09RefreshBase=fcucV07RefreshCycles;
 fcucV07RefreshCycles=function(){const oldWeek=state.weekStart;v09RefreshBase();const nyChanged=v09RefreshNYWeek();if(oldWeek!==state.weekStart){renderAll();renderDaily();renderBranch();}if(nyChanged)v09RenderNY();};
 setInterval(()=>{v09RefreshNYWeek();v09RenderNY();v09WinterRender();},30000);
 // Winter event end date is visible in its banner.
-const winterBanner=$('#event .event-banner');if(winterBanner){const p=winterBanner.querySelector('p');if(p)p.textContent='Играй зимние матчи, выполняй испытания и собирай ледяные карточки 69–82 OVR. Событие действует до 25 января 2027 года.';}
+const winterBanner=$('#event .event-banner');if(winterBanner){const p=winterBanner.querySelector('p');if(p)p.textContent='Играй зимние матчи, выполняй испытания и собирай ледяные карточки 69–82 OVR. Событие действует до 20 января 2027 года.';}
 const winterEyebrow=$('#event .event-banner small');if(winterEyebrow)winterEyebrow.textContent='ГЛАВНОЕ СОБЫТИЕ · ДО 25.01.2027';
 // Update rendering hooks after all v0.8 render functions are in place.
 const v09RenderEventModeBase=renderEventMode;
@@ -1568,7 +1582,7 @@ modal=function(title,txt,extra=''){
  if(extra&&/reveal-card/.test(extra)){const c=$('#modalExtra .reveal-card');if(c){c.classList.remove('card-fly-in');void c.offsetWidth;c.classList.add('card-fly-in');}}
 };
 const v10Today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-const v10HolidayEra=()=>v10Today()>='2026-12-18'&&v10Today()<='2027-01-05';
+const v10HolidayEra=()=>v10Today()>='2026-12-18'&&v10Today()<=V09_NY_END;
 const v10EarlyNames=[
  {name:'АЗИАТСКОЕ ТУРНЕ',tag:'ASIA TOUR',teams:['Seoul Tigers','Tokyo United','Bangkok City','Shanghai Stars','Jakarta FC','Osaka Blue']},
  {name:'ЗИМНЕЕ ТУРНЕ',tag:'WINTER TOUR',teams:['Nordic Wolves','Alpine FC','Frostberg','Helsinki North','Riga Athletic','Prague Ice']},
@@ -1631,7 +1645,7 @@ function v10RenderCards(){
  const teamRating=$('#tournamentTeamRating');if(teamRating)teamRating.textContent=v10PlayerStrength();
  box.innerHTML=defs.map((d,i)=>{const e=data.entries[d.id],done=e.cleared,locked=(data.completed||0)>=Math.max(1,Number(window.MR_GAME_CONFIG?.tournamentDailyLimit)||2)&&!done,exhausted=(e.used||0)>=3&&!done;
  const re=v10RewardFor(d,'easy'),rh=v10RewardFor(d,'hard'),total=v10RoundCount(d);const bg=typeof d.background==='string'&&(/^(data:image\/(png|jpeg|webp);base64,|https:\/\/)/i).test(d.background)?`background-image:linear-gradient(180deg,#07142166,#071421bb),url('${fcucSafeText(d.background)}');background-size:cover;background-position:center;`:'';
- return `<article class="tournament-card ${done?'is-cleared':''} ${locked?'is-locked':''}" style="--tournament-accent:${d.accent||'#72d9ff'};--tournament-g1:${d.themeStart||'#10263d'};--tournament-g2:${d.themeEnd||'#254d6a'};${bg}"><div class="tournament-card-top"><small>${d.tag}</small><span>${d.holiday?'🎄 NEW YEAR':'❄ WINTER'}</span></div><div class="tournament-card-art"><b>${i===0?'🏆':'🥇'}</b><small>DAILY CUP · 0${i+1}/0${defs.length}</small></div><h3>${d.name}</h3><p>Участников: ${d.teamCount||d.teams.length}. Этапов до трофея: ${total}.</p><div class="tournament-card-status"><span>ПОПЫТКИ: ${Math.max(0,3-(e.used||0))}/3</span><span>${done?'ПОБЕДИТЕЛЬ':exhausted?'ПОПЫТКИ ЗАКОНЧИЛИСЬ':`ПРОГРЕСС: ${e.round||0}/${total}`}</span></div><div class="tournament-difficulties"><button class="tournament-difficulty easy" data-tournament-enter="${d.id}" data-difficulty="easy" ${done||locked||exhausted?'disabled':''}><b>ЛЁГКАЯ</b><small>${re.label}</small></button><button class="tournament-difficulty hard" data-tournament-enter="${d.id}" data-difficulty="hard" ${done||locked||exhausted?'disabled':''}><b>СЛОЖНАЯ</b><small>${rh.label}</small></button></div>${done?'<div class="tournament-won">🏆 ТУРНИР ВЫИГРАН</div>':locked?'<div class="tournament-won muted">ДНЕВНОЙ ЛИМИТ ДОСТИГНУТ</div>':''}</article>`;
+ return `<article class="tournament-card ${done?'is-cleared':''} ${locked?'is-locked':''}" style="--tournament-accent:${d.accent||'#72d9ff'};--tournament-g1:${d.themeStart||'#10263d'};--tournament-g2:${d.themeEnd||'#254d6a'};${bg}"><div class="tournament-card-top"><small>${d.tag}</small><span>${d.holiday?'🎄 NEW YEAR':'❄ WINTER'}</span></div><div class="tournament-card-art"><b>${i===0?'🏆':'🥇'}</b><small>DAILY CUP · 0${i+1}/0${defs.length}</small></div><h3>${d.name}</h3><p>Участников: ${d.teamCount||d.teams.length}. Этапов до трофея: ${total}.</p><div class="tournament-card-status"><span>ПОПЫТКИ: ${Math.max(0,3-(e.used||0))}/3</span><span>${done?'ПОБЕДИТЕЛЬ':exhausted?'ПОПЫТКИ ЗАКОНЧИЛИСЬ':`ПРОГРЕСС: ${e.round||0}/${total}`}</span></div><div class="tournament-difficulties"><button class="primary" data-tournament-enter="${d.id}" data-difficulty="${e.difficulty||'easy'}" ${done||locked||(exhausted&&!e.inProgress)?'disabled':''}><b>${e.inProgress?'ПРОДОЛЖИТЬ':'ВЫБРАТЬ ТУРНИР'}</b><small>${v10RewardFor(d,e.difficulty||'easy').label}</small></button></div>${done?'<div class="tournament-won">🏆 ТУРНИР ВЫИГРАН</div>':locked?'<div class="tournament-won muted">ДНЕВНОЙ ЛИМИТ ДОСТИГНУТ</div>':''}</article>`;
  }).join('');
  defs.forEach((d,i)=>{const card=box.children[i];if(!card||!d.background)return;if(/^data:image\//i.test(String(d.background)))card.style.backgroundImage=`linear-gradient(180deg,#071421bb,#071421dd),url("${d.background}")`;else if(/^#[0-9a-f]{6}$/i.test(String(d.background)))card.style.backgroundColor=d.background;});
 }
@@ -1640,7 +1654,7 @@ function v10RenderBracket(){
  if(!v10ActiveId){box.innerHTML='<p class="muted">Выбери турнир, чтобы начать путь с 1/4 финала.</p>';$('#tournamentBracketLabel').textContent='ВЫБЕРИ ТУРНИР';return;}
  const def=v10TournamentDefs().find(x=>x.id===v10ActiveId),e=v10GetEntry(v10ActiveId);if(!def||!e)return;
  const rounds=v10RoundLabels(v10RoundCount(def));
- box.innerHTML=`<div class="bracket-head"><div><small>${def.tag} · ${v10Difficulty[v10ActiveDifficulty||e.difficulty||'easy'].label}</small><b>${def.name}</b></div><span>${e.wins||0}/${rounds.length} ПОБЕД</span></div><div class="bracket-rounds">${rounds.map((r,i)=>`<div class="bracket-round ${i<e.round?'won':i===e.round?'current':''}"><small>${r}</small><b>${i<e.round?'✓':i===e.round?'▶':'🔒'}</b><span>${i<e.round?'ПРОЙДЕНО':i===e.round?'СЛЕДУЮЩИЙ МАТЧ':'ОЖИДАНИЕ'}</span></div>`).join('')}</div>`;
+ box.innerHTML=`<div class="bracket-head"><div><small>${def.tag}</small><b>${def.name}</b></div><span>${e.wins||0}/${rounds.length} ПОБЕД</span></div><div class="bracket-rounds">${rounds.map((r,i)=>`<div class="bracket-round ${i<e.round?'won':i===e.round?'current':''}"><small>${r}</small><b>${i<e.round?'✓':i===e.round?'▶':'🔒'}</b><span>${i<e.round?'ПРОЙДЕНО':i===e.round?'СЛЕДУЮЩИЙ МАТЧ':'ОЖИДАНИЕ'}</span></div>`).join('')}</div>`;
  $('#tournamentBracketLabel').textContent=e.round>=rounds.length?'ТУРНИР ЗАВЕРШЁН':rounds[e.round]||'ФИНАЛ';
 }
 function v10RenderMatch(){
@@ -1650,7 +1664,7 @@ function v10RenderMatch(){
   const next=entry&&entry.round>0&&!entry.cleared;
   box.innerHTML=`<div class="tournament-match-empty"><div>⚽</div><b>${next?'СЛЕДУЮЩИЙ ЭТАП ОТКРЫТ':'МАТЧ ТУРНИРА'}</b><p>${next?'Ты прошёл предыдущий раунд. Подготовь состав и выходи на следующий матч.':'Матчи идут по минутам. Используй ускорение 3X, чтобы быстрее пройти турнир.'}</p>${next?'<button class="primary" id="tournamentNextMatch">НАЧАТЬ СЛЕДУЮЩИЙ МАТЧ</button>':''}</div>`;return;
  }
- box.innerHTML=`<div class="tournament-match-head"><div><small>${m.roundLabel} · ${m.difficulty==='hard'?'СЛОЖНАЯ':'ЛЁГКАЯ'}</small><h2>${escapeHTML(m.homeName)} <i>VS</i> ${escapeHTML(m.awayName)}</h2></div><span>${m.finished?'МАТЧ ОКОНЧЕН':'LIVE'}</span></div><div class="tournament-score"><b>${m.home}</b><span>${String(m.minute).padStart(2,'0')}'</span><b>${m.away}</b></div><div class="tournament-score-names"><span>${escapeHTML(m.homeName)}</span><span>${escapeHTML(m.awayName)}</span></div><div class="bar"><i style="width:${m.minute/90*100}%"></i></div><div class="tournament-live-log">${(m.log||[]).slice(-5).map(x=>`<div>${escapeHTML(x)}</div>`).join('')}</div><div class="tournament-match-actions">${m.finished?'<button class="primary" id="tournamentContinue">ПРОДОЛЖИТЬ →</button>':`<button class="outline" id="mrTSpeed">СКОРОСТЬ: ${v10MatchSpeed}X</button><span>Состав: ${v10PlayerStrength()} OVR</span>`}</div>`;
+ box.innerHTML=`<div class="tournament-match-head"><div><small>${m.roundLabel}</small><h2>${escapeHTML(m.homeName)} <i>VS</i> ${escapeHTML(m.awayName)}</h2></div><span>${m.finished?'МАТЧ ОКОНЧЕН':'LIVE'}</span></div><div class="tournament-score"><b>${m.home}</b><span>${String(m.minute).padStart(2,'0')}'</span><b>${m.away}</b></div><div class="tournament-score-names"><span>${escapeHTML(m.homeName)}</span><span>${escapeHTML(m.awayName)}</span></div><div class="bar"><i style="width:${m.minute/90*100}%"></i></div><div class="tournament-live-log">${(m.log||[]).slice(-5).map(x=>`<div>${escapeHTML(x)}</div>`).join('')}</div><div class="tournament-match-actions">${m.finished?'<button class="primary" id="tournamentContinue">ПРОДОЛЖИТЬ →</button>':`<button class="outline" id="mrTSpeed">СКОРОСТЬ: ${v10MatchSpeed}X</button><span>Состав: ${v10PlayerStrength()} OVR</span>`}</div>`;
 }
 function v10StopTimer(){if(v10MatchTimer){clearInterval(v10MatchTimer);v10MatchTimer=null;}}
 function v10StartEntry(id,difficulty){
@@ -1739,9 +1753,9 @@ v091SetSpeed=function(n){v091Speed=n===3?3:1;let b=$('#matchSpeed');if(b)b.textC
 
 /* Tournament kickoff is manual; match pause, half-time, extra-time and tactics. */
 const mrTRenderBase=v10RenderMatch;
-function mrTRender(){const box=$('#tournamentMatchPanel'),m=v10TournamentMatch;if(!box)return;if(!m){mrTRenderBase();return;}let phase=m.finished?'ФИНАЛЬНЫЙ СВИСТОК':m.ready?'ГОТОВ К СТАРТУ':m.halftime?'ПЕРЕРЫВ · 45 МИНУТ':m.paused?'ПАУЗА':'МАТЧ ИДЁТ',max=m.extraTime?120:90;box.innerHTML=`<div class="tournament-match-head"><div><small>${m.roundLabel} · ${m.difficulty==='hard'?'СЛОЖНАЯ':'ЛЁГКАЯ'}</small><h2>${escapeHTML(m.homeName)} <i>VS</i> ${escapeHTML(m.awayName)}</h2></div><span>${phase}</span></div><div class="tournament-score"><b>${m.home}</b><span>${String(m.minute).padStart(2,'0')}'</span><b>${m.away}</b></div><div class="tournament-score-names"><span>${escapeHTML(m.homeName)}</span><span>${escapeHTML(m.awayName)}</span></div><div class="bar"><i style="width:${Math.min(100,m.minute/max*100)}%"></i></div><div class="tournament-live-log">${(m.log||[]).slice(-5).map(x=>`<div>${escapeHTML(x)}</div>`).join('')}</div><div class="mr-tournament-tactics"><label>СХЕМА<select id="mrTF">${['4-3-3','4-2-3-1','4-4-2','3-5-2','3-4-3','5-3-2','4-1-4-1','4-3-2-1','4-2-2-2','3-4-1-2','5-2-1-2','4-1-2-1-2','3-2-4-1','4-2-4'].map(x=>`<option ${state.formation===x?'selected':''}>${x}</option>`).join('')}</select></label><label>СТИЛЬ<select id="mrTS">${['Баланс','Атака','Оборона'].map(x=>`<option ${state.style===x?'selected':''}>${x}</option>`).join('')}</select></label><button class="outline" id="mrTApply">ПРИМЕНИТЬ ТАКТИКУ</button></div><div class="tournament-match-actions">${m.finished?'<button class="primary" id="tournamentContinue">ПРОДОЛЖИТЬ →</button>':m.ready?'<button class="primary" id="mrTKick">НАЧАТЬ МАТЧ</button>':m.halftime?'<button class="primary" id="mrTResume">НАЧАТЬ 2-Й ТАЙМ</button>':`<button class="outline" id="mrTPause">${m.paused?'ПРОДОЛЖИТЬ':'ПАУЗА'}</button><button class="outline" id="mrTSpeed">СКОРОСТЬ: ${v10MatchSpeed}X</button>`}</div>`;}
+function mrTRender(){const box=$('#tournamentMatchPanel'),m=v10TournamentMatch;if(!box)return;if(!m){mrTRenderBase();return;}let phase=m.finished?'ФИНАЛЬНЫЙ СВИСТОК':m.ready?'ГОТОВ К СТАРТУ':m.halftime?'ПЕРЕРЫВ · 45 МИНУТ':m.paused?'ПАУЗА':'МАТЧ ИДЁТ',max=m.extraTime?120:90;box.innerHTML=`<div class="tournament-match-head"><div><small>${m.roundLabel}</small><h2>${escapeHTML(m.homeName)} <i>VS</i> ${escapeHTML(m.awayName)}</h2></div><span>${phase}</span></div><div class="tournament-score"><b>${m.home}</b><span>${String(m.minute).padStart(2,'0')}'</span><b>${m.away}</b></div><div class="tournament-score-names"><span>${escapeHTML(m.homeName)}</span><span>${escapeHTML(m.awayName)}</span></div><div class="bar"><i style="width:${Math.min(100,m.minute/max*100)}%"></i></div><div class="tournament-live-log">${(m.log||[]).slice(-5).map(x=>`<div>${escapeHTML(x)}</div>`).join('')}</div><div class="mr-tournament-tactics"><label>СХЕМА<select id="mrTF">${['4-3-3','4-2-3-1','4-4-2','3-5-2','3-4-3','5-3-2','4-1-4-1','4-3-2-1','4-2-2-2','3-4-1-2','5-2-1-2','4-1-2-1-2','3-2-4-1','4-2-4'].map(x=>`<option ${state.formation===x?'selected':''}>${x}</option>`).join('')}</select></label><label>СТИЛЬ<select id="mrTS">${['Баланс','Атака','Оборона'].map(x=>`<option ${state.style===x?'selected':''}>${x}</option>`).join('')}</select></label><button class="outline" id="mrTApply">ПРИМЕНИТЬ ТАКТИКУ</button></div><div class="tournament-match-actions">${m.finished?'<button class="primary" id="tournamentContinue">ПРОДОЛЖИТЬ →</button>':m.ready?'<button class="primary" data-manual-mode="tournament">НАЧАТЬ ТРЕНЕРСКИЙ МАТЧ</button>':m.halftime?'<button class="primary" id="mrTResume">НАЧАТЬ 2-Й ТАЙМ</button>':`<button class="outline" id="mrTPause">${m.paused?'ПРОДОЛЖИТЬ':'ПАУЗА'}</button><button class="outline" id="mrTSpeed">СКОРОСТЬ: ${v10MatchSpeed}X</button>`}</div>`;}
 v10RenderMatch=mrTRender;
-v10StartEntry=function(id,difficulty){let d=v10EnsureState(),e=d.entries[id],def=v10TournamentDefs().find(x=>x.id===id);if(!e||!def||e.cleared||(d.completed||0)>=Math.max(1,Number(window.MR_GAME_CONFIG?.tournamentDailyLimit)||2)||((e.used||0)>=3&&!e.inProgress)){toast('Турнир недоступен');return;}if(v10TournamentMatch){toast('Сначала заверши текущий матч');return;}if(e.inProgress&&e.difficulty!==difficulty){toast('Продолжи попытку на прежней сложности');return;}if(e.difficulty!==difficulty){e.difficulty=difficulty;e.round=0;e.wins=0;e.inProgress=false;}if(e.round===0&&!e.inProgress)e.used++;e.inProgress=true;v10ActiveId=id;v10ActiveDifficulty=difficulty;save();v10RenderCards();v10RenderBracket();v10StartMatch();};
+v10StartEntry=function(id,difficulty){if(match.active)return toast('Заверши текущий матч.');let d=v10EnsureState(),e=d.entries[id],def=v10TournamentDefs().find(x=>x.id===id);if(!e||!def||e.cleared||(d.completed||0)>=Math.max(1,Number(window.MR_GAME_CONFIG?.tournamentDailyLimit)||2)||((e.used||0)>=3&&!e.inProgress)){toast('Турнир недоступен');return;}if(v10TournamentMatch){toast('Сначала заверши текущий матч');return;}if(e.inProgress&&e.difficulty!==difficulty){toast('Продолжи попытку на прежней сложности');return;}if(e.difficulty!==difficulty){e.difficulty=difficulty;e.round=0;e.wins=0;e.inProgress=false;}if(e.round===0&&!e.inProgress)e.used++;e.inProgress=true;v10ActiveId=id;v10ActiveDifficulty=difficulty;save();v10RenderCards();v10RenderBracket();v10StartMatch();};
 v10StartMatch=function(){v10StopTimer();let d=v10TournamentDefs().find(x=>x.id===v10ActiveId),e=v10GetEntry(v10ActiveId);if(!d||!e)return;let names=v10RoundLabels(v10RoundCount(d)),round=Math.min(names.length-1,e.round||0),opp=v10OpponentFor(d,round),hard=v10ActiveDifficulty==='hard',base=hard?(v10HolidayEra()?74:68):(v10HolidayEra()?58:53),rating=Math.max(42,Math.min(90,base+round*2+Math.floor(Math.random()*5)-2));v10TournamentMatch={minute:0,home:0,away:0,homeName:state.club?.name||'MR FOOTBALL 27',awayName:opp,round,roundLabel:names[round],difficulty:v10ActiveDifficulty,opponentRating:rating,finished:false,ready:true,paused:false,halftime:false,extraTime:false,log:['Команды готовы. Нажми «НАЧАТЬ МАТЧ».']};v10MatchSpeed=1;v10RenderMatch();save();};
 function mrTStart(){let m=v10TournamentMatch;if(!m||m.finished)return;m.ready=false;m.paused=false;m.halftime=false;v10StopTimer();v10MatchTimer=setInterval(v10MatchTick,420/v10MatchSpeed);v10RenderMatch();save();}
 v10MatchTick=function(){let m=v10TournamentMatch;if(!m||m.finished||m.ready||m.paused||m.halftime)return;let max=m.extraTime?120:90;m.minute=Math.min(max,m.minute+1);let diff=v10PlayerStrength()-m.opponentRating,h=Math.max(.004,Math.min(.04,.013+diff*.00055)),a=Math.max(.005,Math.min(.035,.014-diff*.00025)),r=Math.random();if(r<h){m.home++;m.log.push('ГОЛ! '+m.homeName);}else if(r<h+a){m.away++;m.log.push('Гол '+m.awayName);}else if(m.minute%12===0)m.log.push('Опасный момент у ворот.');if(m.minute===45&&!m.extraTime){m.halftime=true;v10StopTimer();m.log.push('Перерыв. Измени тактику или состав.');}else if(m.minute===90&&!m.extraTime&&m.home===m.away){m.extraTime=true;m.log.push('Ничья. Дополнительное время до 120-й минуты.');}else if(m.minute>=max){if(m.extraTime&&m.home===m.away){let x=3+Math.floor(Math.random()*3),y=3+Math.floor(Math.random()*3);m.penalties=[x,y];m.winner=x===y?(Math.random()<.5?'home':'away'):(x>y?'home':'away');m.log.push(`Пенальти: ${x} — ${y}.`);}else m.winner=m.home>m.away?'home':'away';m.finished=true;v10StopTimer();m.log.push('Финальный свисток!');}v10RenderMatch();if(m.finished)save();};
@@ -1750,7 +1764,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#mrTKick')){e.prevent
 /* Event cards are purchasable on the standard transfer market at a small premium. */
 function mrInjectEventMarket(){if(!Array.isArray(state.market))state.market=[];for(let p of FCUC_EVENT_DB||[]){if(fcucOwned(p.name)||state.market.some(x=>fcucNameKey(x.name)===fcucNameKey(p.name)))continue;let base=Number(p.price)||fcucValue(Number(p.ovr)||60);state.market.push({...p,id:'evtmarket_'+p.id,type:'event-transfer',eventTransfer:true,price:Math.max(25000,Math.round(base*1.28/5000)*5000)});}}
 mrInjectEventMarket();const mrRenderMarketOld=renderMarket;renderMarket=function(){mrInjectEventMarket();mrRenderMarketOld();};const mrSaveOld=save;save=function(){mrInjectEventMarket();mrSaveOld();};
-document.title='MR FOOTBALL 27 · v5.0';let brand=$('.brand');if(brand){let b=brand.querySelector('b'),s=brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(s)s.textContent='VERSION 5.0';}mrPauseButton();
+document.title='MR FOOTBALL 27 · Winter 2027';let brand=$('.brand');if(brand){let b=brand.querySelector('b'),s=brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(s)s.textContent='WINTER 2027';}mrPauseButton();
 
 
 /* ================= MR FOOTBALL 27 v1.2 ================= */
@@ -1760,7 +1774,7 @@ const MR_V12_NEWYEAR_DB=[{"name":"Aleksey Batrakov","pos":"CAM","age":21,"nation
 const MR_V12_LEAGUE_MAP={"Ипсвич Таун":"Английская Премьер-лига","Тоттенхэм Хотспур":"Английская Премьер-лига","Ливерпуль":"Английская Премьер-лига","Лидс Юнайтед":"Английская Премьер-лига","Эвертон":"Английская Премьер-лига","Брайтон энд Хоув Альбион":"Английская Премьер-лига","Ньюкасл Юнайтед":"Английская Премьер-лига","Кристал Пэлас":"Английская Премьер-лига","Астон Вилла":"Английская Премьер-лига","Сандерленд":"Английская Премьер-лига","Арсенал":"Английская Премьер-лига","Борнмут":"Английская Премьер-лига","Вулверхэмптон Уондерерс":"Английская Премьер-лига","Вест Хэм Юнайтед":"Английская Премьер-лига","Челси":"Английская Премьер-лига","Манчестер Юнайтед":"Английская Премьер-лига","Манчестер Сити":"Английская Премьер-лига","Фулхэм":"Английская Премьер-лига","Брентфорд":"Английская Премьер-лига","Ноттингем Форест":"Английская Премьер-лига","Реал Сосьедад":"Испанская Ла Лига","Бетис":"Испанская Ла Лига","Вильярреал":"Испанская Ла Лига","Атлетик Бильбао":"Испанская Ла Лига","Валенсия":"Испанская Ла Лига","Депортиво Ла-Корунья":"Испанская Ла Лига","Реал Мадрид":"Испанская Ла Лига","Барселона":"Испанская Ла Лига","Атлетико Мадрид":"Испанская Ла Лига","Бавария Мюнхен":"Немецкая Бундеслига","Кёльн":"Немецкая Бундеслига","РБ Лейпциг":"Немецкая Бундеслига","Фрайбург":"Немецкая Бундеслига","Штутгарт":"Немецкая Бундеслига","Айнтрахт Франкфурт":"Немецкая Бундеслига","Майнц 05":"Немецкая Бундеслига","Байер 04 Леверкузен":"Немецкая Бундеслига","Аугсбург":"Немецкая Бундеслига","Боруссия Дортмунд":"Немецкая Бундеслига","Хоффенхайм":"Немецкая Бундеслига","Фиорентина":"Итальянская Серия А","Ювентус":"Итальянская Серия А","Лацио":"Итальянская Серия А","Аталанта":"Итальянская Серия А","Интернационале":"Итальянская Серия А","Милан":"Итальянская Серия А","Наполи":"Итальянская Серия А","Рома":"Итальянская Серия А","Комо 1907":"Итальянская Серия А","Ланс":"Французская Лига 1","Монако":"Французская Лига 1","Страсбур":"Французская Лига 1","Олимпик Лион":"Французская Лига 1","Лилль":"Французская Лига 1","Стад Ренн":"Французская Лига 1","Пари Сен-Жермен":"Французская Лига 1","Олимпик Марсель":"Французская Лига 1","АЗ Алкмар":"Нидерландская Эредивизи","ПСВ Эйндховен":"Нидерландская Эредивизи","Аякс":"Нидерландская Эредивизи","Фейеноорд Роттердам":"Нидерландская Эредивизи","Бенфика":"Португальская Примейра","Спортинг Лиссабон":"Португальская Примейра","Брага":"Португальская Примейра","Порту":"Португальская Примейра","Палмейрас":"Бразильская Серия A","Ботафого":"Бразильская Серия A","Фламенго":"Бразильская Серия A","Сантос":"Бразильская Серия A","Крузейро":"Бразильская Серия A","Спартак Москва":"РПЛ","Динамо Москва":"РПЛ","Ростов":"РПЛ","Рубин Казань":"РПЛ","Зенит":"РПЛ","ЦСКА Москва":"РПЛ","Краснодар":"РПЛ","Локомотив Москва":"РПЛ","Аль-Diriyah FC":"Саудовская Про-лига","Al-Nassr":"Саудовская Про-лига","Иттихад":"Саудовская Про-лига","Аль-Кадсия Эль-Хубар":"Саудовская Про-лига","Аль-Ахли":"Саудовская Про-лига","Аль-Хилаль Эр-Рияд":"Саудовская Про-лига"};
 const MR_V12_TODAY=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const MR_V12_EVENT_START='2026-12-10';
-const MR_V12_EVENT_END='2027-01-05';
+const MR_V12_EVENT_END=V09_WINTER_END;
 const MR_V12_IS_NEWYEAR=()=>MR_V12_TODAY()>=MR_V12_EVENT_START&&MR_V12_TODAY()<=MR_V12_EVENT_END;
 const MR_V12_SAFE_NUM=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 
@@ -2171,14 +2185,18 @@ matchTick=function(){
  const tempo=t.tempo==='Быстрый'?2:t.tempo==='Медленный'?-1:0;
  const pass=t.pass==='Короткий'?1:t.pass==='Длинный'?-1:0;
  const ins=t.instructions||[],instruction=(ins.includes('counter')?1.5:0)+(ins.includes('wing')?1:0)+(ins.includes('short')?1:0)+(ins.includes('press')?1.5:0),depth=t.depth==='Высокая'?1.5:t.depth==='Низкая'?-1:0;
- const fatiguePenalty=Math.max(0,100-fitness)*.00055,difficulty=t.difficulty==='Любительская'?-2:t.difficulty==='Полупрофессиональная'?-1:t.difficulty==='Мировой класс'?2:0;
- const homeAttack=Math.max(.025,Math.min(.22,.072+(window.icePlan||0)*.021+(avg-70)*.002+mentality*.006+width*.003+tempo*.003+instruction*.003+depth*.0015-difficulty*.002-fatiguePenalty+(chemistry-50)*.0005+form*.002));
- const awayAttack=Math.max(.025,Math.min(.18,.065+(window.icePlan||0)*.017+(72-avg)*.0015+fatiguePenalty*.5));
- mrV12SimStatMinute(m.stats,homeAttack,awayAttack);
+ const fatiguePenalty=Math.max(0,100-fitness)*.00055,difficulty=0;
+ const homeAttack=Math.max(.025,Math.min(.30,.145+(window.icePlan||0)*.021+(avg-70)*.002+mentality*.006+width*.003+tempo*.003+instruction*.003+depth*.0015-difficulty*.002-fatiguePenalty+(chemistry-50)*.0005+form*.002));
+ const awayAttack=Math.max(.025,Math.min(.26,.12+(window.icePlan||0)*.017+(72-avg)*.0015+fatiguePenalty*.5));
+ const before={...m.stats};
+ mrV12SimStatMinute(m.stats,homeAttack,awayAttack,depth);
+ const homeShot=m.stats.shotsHome>before.shotsHome,awayShot=m.stats.shotsAway>before.shotsAway;
  let goalHome=false,goalAway=false;
- if(Math.random()<homeAttack*.42){m.home++;goalHome=true;addStat('goals');state.seasonXP=(Number(state.seasonXP)||0)+8;state.eventPoints=(Number(state.eventPoints)||0)+8;state.weeklyProgress.eventPoints=(Number(state.weeklyProgress.eventPoints)||0)+8;matchLog('ГОЛ! '+(state.club?.name||'MR FOOTBALL 27')+' забивает!');}
- else if(Math.random()<awayAttack*.40){m.away++;goalAway=true;matchLog('ГОЛ СОПЕРНИКА!');}
+ if(m.stats.onTargetHome>before.onTargetHome&&Math.random()<.30){m.home++;goalHome=true;addStat('goals');state.seasonXP=(Number(state.seasonXP)||0)+8;state.eventPoints=(Number(state.eventPoints)||0)+8;state.weeklyProgress.eventPoints=(Number(state.weeklyProgress.eventPoints)||0)+8;matchLog('ГОЛ! '+(state.club?.name||'MR FOOTBALL 27')+' забивает!');}
+ else if(m.stats.onTargetAway>before.onTargetAway&&Math.random()<.29){m.away++;goalAway=true;matchLog('ГОЛ СОПЕРНИКА!');}
  else if(m.minute%7===0){matchLog(['Опасная атака!','Удар — вратарь спасает','Подача с фланга','Перехват в центре поля','Контратака после отбора','Команда разыгрывает короткий пас'][Math.floor(Math.random()*6)]);}
+ const side=goalHome?'home':goalAway?'away':homeShot?'home':awayShot?'away':m.minute%8<5?'home':'away';
+ window.matchBroadcast?.({side,shot:homeShot||awayShot,goal:goalHome||goalAway,minute:m.minute});
  if(m.minute%15===0&&t.press==='Высокий')matchLog('Высокий прессинг заставляет соперника ошибаться.');
  if(m.minute===45&&!mrExtra){mrBreak=true;clearInterval(m.timer);m.timer=null;matchLog('ПЕРЕРЫВ. Можно изменить схему, тактику и состав.');}
  else if(m.minute===90&&!mrExtra&&m.home===m.away){mrExtra=true;matchLog('Ничья после 90 минут. Дополнительное время до 120-й минуты.');}
@@ -2188,7 +2206,7 @@ matchTick=function(){
  }
  if(goalHome||goalAway){save();}
  v091RenderClock();const bar=$('#matchTimeline');if(bar)bar.style.width=(m.minute/(mrExtra?120:90)*100)+'%';
- mrPauseButton();mrV12RenderMatchStats();save();
+ mrPauseButton();mrV12RenderMatchStats();
 };
 
 /* Tournament match statistics and tactical controls. */
@@ -2269,8 +2287,8 @@ if(Array.isArray(FCUC_V06_PASS_REWARDS))FCUC_V06_PASS_REWARDS.forEach(r=>{if(r[1
 if(typeof v09RenderNY==='function')v09RenderNY();if(typeof renderPassV06==='function')renderPassV06();
 
 /* Update club branding and keep all legacy pages/features. */
-document.title='MR FOOTBALL 27 · v5.0';
-const mrV12Brand=document.querySelector('.brand');if(mrV12Brand){const b=mrV12Brand.querySelector('b'),s=mrV12Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(s)s.textContent='VERSION 5.0';}
+document.title='MR FOOTBALL 27 · Winter 2027';
+const mrV12Brand=document.querySelector('.brand');if(mrV12Brand){const b=mrV12Brand.querySelector('b'),s=mrV12Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(s)s.textContent='WINTER 2027';}
 mrInjectEventMarket();mrV12ApplyTacticControls();mrV12RenderDaily();mrV12RenderExchanges();mrV12RenderDevelopment();mrV12RenderStadium();updateOverall();mrV12RenderMatchStats();save();
 
 $('#matchStyle')?.addEventListener('change',e=>{state.tactics=state.tactics||{};state.tactics.mentality=e.target.value;save();});
@@ -2281,7 +2299,7 @@ $('#matchStyle')?.addEventListener('change',e=>{state.tactics=state.tactics||{};
 /* ================= MR FOOTBALL 27 v1.3 PATCH ================= */
 const MR_V13_START_DATE='2026-12-10';
 const mrV13Today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-const mrV13NYOpen=()=>mrV13Today()>=MR_V13_START_DATE;
+const mrV13NYOpen=()=>WinterCalendar.range('newyear').open;
 
 // Training token: 150 coins per token (not 20,000).
 mrV12BuyTrainingToken=function(){
@@ -2429,8 +2447,8 @@ navigate=function(page){mrV13NavigateBase(page);if(page==='newyearpass'){if($('#
 // Migrate old saves without resetting any existing progression.
 state.newYearPass=state.newYearPass&&typeof state.newYearPass==='object'?state.newYearPass:{xp:0,claimed:[]};
 state.newYearPass.xp=Number(state.newYearPass.xp)||0;state.newYearPass.claimed=Array.isArray(state.newYearPass.claimed)?state.newYearPass.claimed:[];
-const mrV13Brand=document.querySelector('.brand');if(mrV13Brand){const b=mrV13Brand.querySelector('b'),v=mrV13Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='VERSION 5.0';}
-document.title='MR FOOTBALL 27 · v5.0';
+const mrV13Brand=document.querySelector('.brand');if(mrV13Brand){const b=mrV13Brand.querySelector('b'),v=mrV13Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='WINTER 2027';}
+document.title='MR FOOTBALL 27 · Winter 2027';
 mrV13InjectMarketBase();mrV12RenderExchanges();mrV13RenderNewYearPass();mrV13UpdateWinterCounter();save();
 /* ================= END MR FOOTBALL 27 v1.3 PATCH ================= */
 
@@ -2439,7 +2457,7 @@ mrV13InjectMarketBase();mrV12RenderExchanges();mrV13RenderNewYearPass();mrV13Upd
 // v1.4: strict economy, real tier validation, event-card variants and reliable winter match accounting.
 const MR_V14_TEST_MODE=!!state.newYearTestMode;
 const mrV14Today=()=>typeof fcucV07DateKey==='function'?fcucV07DateKey():new Date().toISOString().slice(0,10);
-const mrV14NYOpen=()=>mrV14Today()>='2026-12-10'||!!state.newYearTestMode;
+const mrV14NYOpen=()=>WinterCalendar.range('newyear').open;
 
 // One training token costs 200,000 coins, as agreed.
 mrV12BuyTrainingToken=function(){
@@ -2613,8 +2631,8 @@ mrV13ClaimNewYearPass=function(i){
 state.newYearTestMode=!!state.newYearTestMode;
 state.eventMatchesToday=Number(state.eventMatchesToday)||0;
 state.eventMatchDate=state.eventMatchDate||mrV14Today();
-const mrV14Brand=document.querySelector('.brand');if(mrV14Brand){const b=mrV14Brand.querySelector('b'),v=mrV14Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='VERSION 5.0';}
-document.title='MR FOOTBALL 27 · v5.0';
+const mrV14Brand=document.querySelector('.brand');if(mrV14Brand){const b=mrV14Brand.querySelector('b'),v=mrV14Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='WINTER 2027';}
+document.title='MR FOOTBALL 27 · Winter 2027';
 mrInjectEventMarket();mrV12RenderExchanges();mrV13RenderNewYearPass();mrV13UpdateWinterCounter();save();
 /* ================= MR FOOTBALL 27 v1.5 REAL SAVE FIX =================
  * Verified write/read-back, redundant local backup, recovery from legacy keys,
@@ -2690,8 +2708,8 @@ window.addEventListener('pagehide',()=>save());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
 window.addEventListener('beforeunload',()=>save());
 // Update branding last, so no earlier legacy patch can overwrite the version label.
-const mrV15Brand=document.querySelector('.brand');if(mrV15Brand){const b=mrV15Brand.querySelector('b'),v=mrV15Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='VERSION 5.0';}
-document.title='MR FOOTBALL 27 · v5.0';
+const mrV15Brand=document.querySelector('.brand');if(mrV15Brand){const b=mrV15Brand.querySelector('b'),v=mrV15Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='WINTER 2027';}
+document.title='MR FOOTBALL 27 · Winter 2027';
 save();
 /* ================= END MR FOOTBALL 27 v1.5 REAL SAVE FIX ================= */
 
@@ -2967,8 +2985,8 @@ state.newYearPass.claimed=Array.isArray(state.newYearPass.claimed)?state.newYear
 state.eventMatchesToday=Number(state.eventMatchesToday)||0;
 state.eventMatchDate=state.eventMatchDate||mrV14Today();
 const mrV14ReleaseBrand=document.querySelector('.brand');
-if(mrV14ReleaseBrand){const b=mrV14ReleaseBrand.querySelector('b'),v=mrV14ReleaseBrand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='VERSION 5.0';}
-document.title='MR FOOTBALL 27 · v5.0';
+if(mrV14ReleaseBrand){const b=mrV14ReleaseBrand.querySelector('b'),v=mrV14ReleaseBrand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='WINTER 2027';}
+document.title='MR FOOTBALL 27 · Winter 2027';
 mrInjectEventMarket();mrV12RenderExchanges();mrV13RenderNewYearPass();mrV14ReleaseRefreshCounter();renderMarket();save();
 /* ================= END MR FOOTBALL 27 v1.4 RELEASE HOTFIX ================= */
 
@@ -2978,7 +2996,7 @@ mrInjectEventMarket();mrV12RenderExchanges();mrV13RenderNewYearPass();mrV14Relea
 /* ================= MR FOOTBALL 27 v1.6 EVENT + MARKET REPAIR ================= */
 // One canonical event-market injector: never hide a Winter special card just because
 // the normal/base version is owned, and never depend on an old market save's shape.
-function mrV16NYOpen(){return (typeof mrV14Today==='function'?mrV14Today():new Date().toISOString().slice(0,10))>='2026-12-10'||!!state.newYearTestMode;}
+function mrV16NYOpen(){return WinterCalendar.range('newyear').open;}
 function mrV16EventPrice(p){const base=Number(p.price)||fcucValue(Number(p.ovr)||70);return Math.max(25000,Math.round(base*1.28/5000)*5000);}
 function mrV16InjectEventMarket(){
  if(!Array.isArray(state.market))state.market=[];
@@ -3142,7 +3160,7 @@ state.newYearTestMode=!!state.newYearTestMode;
 state.newYearPass=state.newYearPass&&typeof state.newYearPass==='object'?state.newYearPass:{xp:0,claimed:[]};
 state.newYearPass.xp=Number(state.newYearPass.xp)||0;state.newYearPass.claimed=Array.isArray(state.newYearPass.claimed)?state.newYearPass.claimed:[];
 state.eventMatchesToday=Number(state.eventMatchesToday)||0;state.eventMatchDate=state.eventMatchDate||mrV14Today();
-const mrV16Brand=document.querySelector('.brand');if(mrV16Brand){const b=mrV16Brand.querySelector('b'),v=mrV16Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='VERSION 5.0';}document.title='MR FOOTBALL 27 · v5.0';
+const mrV16Brand=document.querySelector('.brand');if(mrV16Brand){const b=mrV16Brand.querySelector('b'),v=mrV16Brand.querySelector('small');if(b)b.textContent='MR FOOTBALL 27';if(v)v.textContent='WINTER 2027';}document.title='MR FOOTBALL 27 · Winter 2027';
 mrV16InjectEventMarket();mrV12RenderExchanges();mrV16RenderNewYearPass();mrV16RefreshWinterCounter();renderMarket();save();
 /* ================= MR FOOTBALL 27 v2.0 FINAL COUNTER GUARD ================= */
 // Счётчик зимних матчей меняется только после финального свистка и ровно на 1.
@@ -3185,7 +3203,17 @@ function mrV21RenderMarket(){
  const rules={all:()=>true,GK:p=>p.pos==='GK',DEF:p=>['CB','LB','RB'].includes(p.pos),MID:p=>['CDM','CM','CAM','LM','RM'].includes(p.pos),ATT:p=>['ST','LW','RW'].includes(p.pos)};
  let rows=state.market.filter(p=>(!window.seriesFilter||(seriesFilter==='base'?p.source!=='event-transfer':p.source==='event-transfer'&&(seriesFilter==='event'||p.event===seriesFilter)))&&(rules[pos]||rules.all)(p.pos)&&(!q||`${p.name} ${p.pos} ${p.club||''} ${p.realClub||''}`.toLocaleLowerCase().includes(q)));
  rows.sort((a,b)=>sort==='rating-asc'?(+a.ovr||0)-(+b.ovr||0):sort==='price-asc'?mrPrice(a)-mrPrice(b):sort==='price-desc'?mrPrice(b)-mrPrice(a):(+b.ovr||0)-(+a.ovr||0));
- grid.innerHTML=rows.slice(0,60).map(p=>{const owned=(state.players||[]).some(x=>((p.source==='event-transfer'||x.eventKey)?x.eventKey===p.id:String(x.name||'').toLocaleLowerCase()===String(p.name||'').toLocaleLowerCase()));return `<article class="market-card">${MRCards.html(p)}<div class="card-info"><b>${fcucSafeText(p.name)}</b><small>${fcucSafeText(p.club||p.realClub||'Свободный агент')} · ${p.age||'—'} лет</small><div class="price-row"><span>● ${fmt(mrPrice(p))}</span><button data-mr-v21-buy="${escapeHTML(p.id)}" ${owned?'disabled':''}>${owned?'УЖЕ В КЛУБЕ':'КУПИТЬ'}</button></div></div></article>`;}).join('')||'<p class="muted">Игроки не найдены. Измени поиск или фильтр.</p>';
+ const filterKey=JSON.stringify([pos,q,sort,window.seriesFilter]);
+ if(grid.dataset.marketQuery!==filterKey){grid.dataset.marketQuery=filterKey;grid.dataset.marketLimit='60';}
+ const limit=Number(grid.dataset.marketLimit)||60;
+ let more=$('#moreTransfers');
+ if(!more){
+  more=document.createElement('button');more.type='button';more.id='moreTransfers';more.className='outline';more.textContent='Показать ещё игроков';
+  grid.after(more);
+  more.onclick=()=>{grid.dataset.marketLimit=String((Number(grid.dataset.marketLimit)||60)+60);mrV21RenderMarket();};
+ }
+ more.hidden=limit>=rows.length;
+ grid.innerHTML=rows.slice(0,limit).map(p=>{const owned=(state.players||[]).some(x=>((p.source==='event-transfer'||x.eventKey)?x.eventKey===p.id:String(x.name||'').toLocaleLowerCase()===String(p.name||'').toLocaleLowerCase()));return `<article class="market-card">${MRCards.html(p)}<div class="card-info"><b>${fcucSafeText(p.name)}</b><small>${fcucSafeText(p.club||p.realClub||'Свободный агент')} · ${p.age||'—'} лет</small><div class="price-row"><span>● ${fmt(mrPrice(p))}</span><button data-mr-v21-buy="${escapeHTML(p.id)}" ${owned?'disabled':''}>${owned?'УЖЕ В КЛУБЕ':'КУПИТЬ'}</button></div></div></article>`;}).join('')||'<p class="muted">Игроки не найдены. Измени поиск или фильтр.</p>';
  const count=$('#marketCount');if(count)count.textContent=`Найдено карточек: ${rows.length} из ${state.market.length}`;
 }
 renderMarket=mrV21RenderMarket;
@@ -3212,7 +3240,7 @@ function mrV21Room(){let el=$('#mrWinterLiveRoom');if(!el){el=document.createEle
 function mrV21RenderRoom(){const el=mrV21Room();const m=state.eventLiveMatch||{minute:0,home:0,away:0,log:[],status:'setup'};const finished=m.status==='finished';el.innerHTML=`<div class="mr-winter-room-head"><button class="outline" id="mrWinterBack">← В СОБЫТИЕ</button><small>WINTER WUNDERKIND · ОТДЕЛЬНЫЙ МАТЧ</small></div><h1>ЗИМНЯЯ ЛИГА</h1><p>Этот матч не относится к обычной лиге и не открывает обычную вкладку «Матчи».</p><div class="mr-winter-score"><div><small>ТВОЯ КОМАНДА</small><b>${state.club?.name||'MR FOOTBALL 27'}</b></div><strong>${m.home} : ${m.away}</strong><div><small>СОПЕРНИК</small><b>WINTER SELECT</b></div></div><div class="mr-winter-clock"><b>${m.minute}'</b><div><i style="width:${m.minute/90*100}%"></i></div><span>${m.status==='finished'?'ЗАВЕРШЁН':m.status==='paused'?'ПАУЗА':m.minute===45?'ПЕРЕРЫВ':'LIVE'}</span></div><div class="mr-winter-controls"><button class="primary" id="mrWinterStart" ${finished?'disabled':''}>${m.status==='setup'?'НАЧАТЬ МАТЧ':m.status==='paused'?'ПРОДОЛЖИТЬ':'ВОЗОБНОВИТЬ'}</button><button class="outline" id="mrWinterPause" ${m.status!=='live'?'disabled':''}>ПАУЗА</button><button class="outline" id="mrWinterSpeed">СКОРОСТЬ: ${mrV21EventSpeed}X</button></div><div class="mr-winter-log">${(m.log||[]).slice().reverse().map(x=>`<p>${fcucSafeText(x)}</p>`).join('')||'<p>Перед матчем можно настроить состав и тактику в основной вкладке состава.</p>'}</div>${finished?`<div class="mr-winter-reward"><b>${m.result==='win'?'ПОБЕДА!':m.result==='draw'?'НИЧЬЯ':'МАТЧ ЗАВЕРШЁН'}</b><p>Награда: +${m.rewardCoins} монет · +${m.rewardTokens} жетона · +${m.rewardGems} зимних самоцвета</p><button class="primary" id="mrWinterAgain">ВЕРНУТЬСЯ К СОБЫТИЮ</button></div>`:''}`;
  $('#event')?.classList.add('mr-winter-room-open');
 }
-function mrV21OpenEventMatch(){mrV21RefreshEventLimit();if(typeof match!=='undefined'&&match?.active){toast('Сначала заверши обычный матч.');return;}if((Number(state.eventMatchesToday)||0)>=3){toast('Сегодня уже сыграно 3 зимних матча.');return;}if(state.eventLiveMatch&&state.eventLiveMatch.status!=='finished'){state.eventLiveMatch.status='paused';mrV21RenderRoom();return;}state.eventLiveMatch={id:`winter_${Date.now()}`,minute:0,home:0,away:0,log:['00\' Матч подготовлен. Нажми «НАЧАТЬ МАТЧ».'],status:'setup',rewarded:false};save();mrV21RenderRoom();}
+function mrV21OpenEventMatch(){if(!WinterCalendar.range("winter").open)return toast("Зимнее событие завершено.");mrV21RefreshEventLimit();if(typeof match!=='undefined'&&match?.active){toast('Сначала заверши обычный матч.');return;}if((Number(state.eventMatchesToday)||0)>=3){toast('Сегодня уже сыграно 3 зимних матча.');return;}if(state.eventLiveMatch&&state.eventLiveMatch.status!=='finished'){state.eventLiveMatch.status='paused';mrV21RenderRoom();return;}state.eventLiveMatch={id:`winter_${Date.now()}`,minute:0,home:0,away:0,log:['00\' Матч подготовлен. Нажми «НАЧАТЬ МАТЧ».'],status:'setup',rewarded:false};save();mrV21RenderRoom();}
 function mrV21FinishEvent(){clearInterval(mrV21EventTimer);mrV21EventTimer=null;const m=state.eventLiveMatch;if(!m||m.status==='finished'||m.rewarded)return;m.status='finished';m.rewarded=true;const result=m.home>m.away?'win':m.home===m.away?'draw':'loss';m.result=result;m.rewardCoins=result==='win'?15000:result==='draw'?10000:5000;m.rewardTokens=result==='win'?3:result==='draw'?2:1;m.rewardGems=result==='win'?3:result==='draw'?2:1;
  state.coins=(Number(state.coins)||0)+m.rewardCoins;state.eventTokens=(Number(state.eventTokens)||0)+m.rewardTokens;state.winterGems=(Number(state.winterGems)||0)+m.rewardGems;state.eventCoins=state.winterGems;
  const finishedDay=mrV21Today();if(state.eventMatchDate!==finishedDay)state.eventMatchesToday=0;state.eventMatchDate=finishedDay;state.eventMatchesToday=Math.min(3,(Number(state.eventMatchesToday)||0)+1);state.eventProgress=state.eventProgress||{matches:0,wins:0,goals:0};state.eventProgress.matches++;if(result==='win')state.eventProgress.wins++;state.stats=state.stats||{};state.stats.matches=(Number(state.stats.matches)||0)+1;if(result==='win')state.stats.wins=(Number(state.stats.wins)||0)+1;
@@ -3223,7 +3251,7 @@ function mrV21StartEvent(){const m=state.eventLiveMatch;if(!m||m.status==='finis
 function mrV21CloseRoom(){clearInterval(mrV21EventTimer);mrV21EventTimer=null;$('#event')?.classList.remove('mr-winter-room-open');}
 playEventMatch=mrV21OpenEventMatch;
 document.addEventListener('click',e=>{
- if(e.target.closest('#eventMatchPlay')){e.preventDefault();e.stopImmediatePropagation();mrV21OpenEventMatch();return;}
+ if(e.target.closest('#eventMatchPlay')){e.preventDefault();e.stopImmediatePropagation();window.openCoachMode?.('winter');return;}
  if(e.target.closest('#mrWinterStart')){e.preventDefault();mrV21StartEvent();return;}
  if(e.target.closest('#mrWinterPause')){const m=state.eventLiveMatch;if(m&&m.status==='live'){m.status='paused';save();clearInterval(mrV21EventTimer);mrV21EventTimer=null;mrV21RenderRoom();}return;}
  if(e.target.closest('#mrWinterSpeed')){mrV21EventSpeed=mrV21EventSpeed===1?2:mrV21EventSpeed===2?4:1;const m=state.eventLiveMatch;if(m?.status==='live')mrV21StartEvent();else mrV21RenderRoom();return;}
@@ -3232,8 +3260,66 @@ document.addEventListener('click',e=>{
 if(state.eventLiveMatch&&state.eventLiveMatch.status==='live')state.eventLiveMatch.status='paused';
 state._mrWinterMatchInProgress=false;state._mrWinterMatchDate='';
 mrV21RefreshEventLimit();mrV21RenderMarket();save();
-const mrV22Brand=()=>{const el=document.querySelector('.brand small');if(el&&el.textContent!=='VERSION 5.0')el.textContent='VERSION 5.0';document.title='MR FOOTBALL 27 · v5.0';};mrV22Brand();if(typeof MutationObserver!=='undefined'&&document.querySelector('.brand')){const mrV22Observer=new MutationObserver(mrV22Brand);mrV22Observer.observe(document.querySelector('.brand'),{subtree:true,childList:true,characterData:true});}window.MR_FOOTBALL_VERSION='2.5';
+const mrV22Brand=()=>{const el=document.querySelector('.brand small');if(el&&el.textContent!=='WINTER 2027')el.textContent='WINTER 2027';document.title='MR FOOTBALL 27 · Winter 2027';};mrV22Brand();if(typeof MutationObserver!=='undefined'&&document.querySelector('.brand')){const mrV22Observer=new MutationObserver(mrV22Brand);mrV22Observer.observe(document.querySelector('.brand'),{subtree:true,childList:true,characterData:true});}window.MR_FOOTBALL_VERSION='2.5';
 /* ================= END MR FOOTBALL 27 v2.5 ================= */
 
+window.matchModes={
+ tournament(){
+  const m=v10TournamentMatch;
+  if(!m||m.finished||m.minute>0||match.active)return null;
+  v10StopTimer();
+  return {label:m.awayName,rating:m.opponentRating,returnPage:"tournaments",onFinish(result){
+   if(v10TournamentMatch!==m||m.finished)return;
+   m.minute=90;m.home=result.home;m.away=result.away;m.stats=result.stats;
+   if(m.home===m.away){
+    const home=3+Math.floor(Math.random()*3),away=3+Math.floor(Math.random()*3);
+    m.penalties=[home,away===home?(away===5?4:away+1):away];
+   }
+   m.winner=(m.penalties?m.penalties[0]>m.penalties[1]:m.home>m.away)?'home':'away';
+   m.finished=true;m.log.push('Финальный свисток!');
+   window.payArenaTickets?.("Турнир");
+   state.lastManagedTournament={home:m.home,away:m.away,penalties:m.penalties||null,opponent:m.awayName};
+   v10FinishRound();save();
+  }};
+ },
+ winter(){
+  if(!WinterCalendar.range('winter').open||match.active)return null;
+  mrV21RefreshEventLimit();
+  if(state.eventMatchesToday>=3)return null;
+  // An unfinished match from the retired text simulator must not lock the
+  // current coach mode. A fresh coach match consumes an attempt at full time.
+  const m={id:`winter_coach_${Date.now()}`,minute:0,home:0,away:0,log:[],status:'setup',rewarded:false};
+  state.eventLiveMatch=m;save();
+  return {label:'Winter Select',rating:67,returnPage:'event',onFinish(result){
+   if(state.eventLiveMatch!==m||m.rewarded)return;
+   m.minute=90;m.home=result.home;m.away=result.away;m.log=result.log;
+   state.stats.goals=(Number(state.stats.goals)||0)+result.home;
+   state.eventProgress??={matches:0,wins:0,goals:0};state.eventProgress.goals=(Number(state.eventProgress.goals)||0)+result.home;
+   window.payArenaTickets?.("Зима");
+   window.recordFestivalMatch?.('winter');
+   mrV21FinishEvent();
+   mrV21CloseRoom();
+   modal('ЗИМНИЙ МАТЧ',result.home+' : '+result.away+' · +'+m.rewardCoins+' монет, +'+m.rewardTokens+' жетонов, +'+m.rewardGems+' зимних самоцветов');
+  }};
+ }
+};
+window.matchPlayback={
+ beginManual(){
+  if(match.active||state.eventLiveMatch?.status==='live')return false;
+  startMatch();
+  if(!match.active)return false;
+  clearInterval(match.timer);match.timer=null;
+  match._manual=true;
+  match.stats=mrV12NewStats();
+  return true;
+ },
+ get paused(){return mrPause;},
+ get halftime(){return mrBreak;},
+ finish(){
+  if(match._manual)return;
+  clearInterval(match.timer);match.timer=null;
+  for(let i=0;i<125&&match.active;i++){mrPause=false;mrBreak=false;matchTick()}
+ }
+};
 })();
 /* MR FOOTBALL 27 · v3.0 compatibility marker: all v2.9 gameplay retained. */

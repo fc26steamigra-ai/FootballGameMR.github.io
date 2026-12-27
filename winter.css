@@ -1,0 +1,29 @@
+:root{color-scheme:dark;--ice:#a6e9ff;--silver:#dcecff;--night:#071324;--gold:#ffda8b}
+body{background:radial-gradient(ellipse at 70% 0%,#142c4c 0,transparent 58%),var(--night)!important}
+header.topbar,.sidebar{background:#0b1528!important}
+.main .page{max-width:1600px;margin-inline:auto}
+.main .page-title{border-color:var(--ice);background:linear-gradient(90deg,#203b55,transparent);border-radius:0 16px 16px 0}
+.main .page .panel,.main .page .quest,.main .page .pack,.main .page .iceBox,.main .page .mr-career-panel,.main .page .tournament-card,.modal{background:linear-gradient(140deg,#1b324d,#101c31 65%);border:1px solid #a6e9ff32;border-radius:20px;box-shadow:0 5px 16px #0003}
+.main .page .primary,.modal .primary,.iceBox button:not(:disabled){background:linear-gradient(130deg,#d9f9ff,#85cbe9)!important;color:#0c2435!important}
+.main button:focus-visible,.winterNav button:focus-visible{outline:2px solid #bdf5ff;outline-offset:3px}
+.winterHero{position:relative;overflow:hidden;border:1px solid #a6e9ff44;border-radius:22px;min-height:320px;display:grid;align-content:center;padding:clamp(22px,6vw,90px);background:linear-gradient(90deg,#081628e8,#08162812),url(winter-stadium.webp) 60% 55%/cover,#14293d}
+.winterHero>div{z-index:1}.winterHero small{letter-spacing:.23em;color:var(--ice);font-weight:800}.winterHero h1{font-size:clamp(38px,6vw,86px);line-height:1;margin:13px 0}.winterHero p{color:var(--silver);margin:0 0 24px}.winterHero button{margin:0 8px 8px 0}
+.winterHero i{position:absolute;inset:-120px 0 0;pointer-events:none;background:radial-gradient(circle,#fff 1px,transparent 2.5px) 0 0/61px 71px,radial-gradient(circle,#a6e9ff 1px,transparent 2px) 22px 13px/93px 96px;opacity:.38;animation:winterFall 10s linear infinite}
+@keyframes winterFall{from{transform:translateY(-76px)}to{transform:translateY(0)}}
+.winterCalendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.winterCalendar article{padding:14px;background:#142941;border:1px solid #b0daff38;border-radius:13px;display:grid;gap:6px}.winterCalendar article+article{background:linear-gradient(125deg,#2c263b,#342c25);border-color:#ffda8b44}.winterCalendar span{font-size:13px;font-variant-numeric:tabular-nums;color:#c5eafb}.winterCalendar .ended{opacity:.68}
+.broadcast{background:#091728;border:1px solid #b0daff38;border-radius:20px;padding:14px;margin:12px 0}
+.broadcast header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:var(--ice)}.broadcast header span{font-size:11px;letter-spacing:.12em}.broadcast strong{display:block;color:white;font-size:32px;font-variant-numeric:tabular-nums}.broadcast canvas{display:block;width:min(100%,850px);height:auto;margin:auto;border-radius:10px}.broadcast p{min-height:22px;color:var(--silver);margin:12px 0}.broadcast button,.winterAudio button{padding:10px;min-height:44px;background:#193b55;color:#f1fbff;border:1px solid #a0e8ff44;border-radius:9px}
+.winterNav{display:none}
+.winterAudio{padding:16px;border:1px solid #a6e9ff44;border-radius:14px;margin:12px 0;background:#10253d}.winterAudio div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.winterAudio label{display:flex;gap:8px;align-items:center}.winterAudio input[type=file]{max-width:100%}.winterAudio output{display:block;margin:10px 0;color:var(--ice)}
+@media(max-width:850px){
+ .sidebar nav{display:none!important}.sidebar{display:none!important}
+ .winterNav{position:fixed;z-index:19;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#0c1a30;border-top:1px solid #a6e9ff55}
+ .winterNav button{min-height:44px;background:#172d47;color:#e5f7ff;border:0;border-radius:10px;font-weight:700}
+ .winterNav>div{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));inset-inline:8px;padding:8px;border-radius:15px;background:#142b45;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;box-shadow:0 8px 24px #0007}.winterNav>div[hidden]{display:none}
+ .winterNav button[aria-expanded=true]{background:var(--ice);color:#091a31}
+ .winterHero{min-height:235px;padding:24px 18px}.winterCalendar article{padding:10px}.winterCalendar span{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce),(max-width:550px){.winterHero i{animation:none}}
+.mrLite .winterHero i{display:none}
+
+.winterProfile dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0}.winterProfile dl>div{background:#0b1c31;border:1px solid #a6e9ff32;padding:12px;border-radius:12px}.winterProfile dt{color:#d2e8fb;font-size:13px}.winterProfile dd{font-size:25px;font-weight:800;margin:4px 0 0}
