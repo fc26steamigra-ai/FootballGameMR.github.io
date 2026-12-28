@@ -1,0 +1,58 @@
+.seasonBanner{border-bottom:3px solid var(--tone);background:linear-gradient(90deg,#001329d9,transparent),var(--scene) right 43%/cover;display:grid;align-content:center;min-height:clamp(142px,15vw,250px);padding:22px 4%;margin-bottom:16px;border-radius:8px;gap:12px}
+.seasonBanner strong{font:italic 1000 clamp(26px,3.8vw,64px)/1 Arial;text-transform:uppercase;letter-spacing:-.04em;color:white;text-shadow:0 2px 12px #0008}
+.seasonBanner small{color:var(--tone);letter-spacing:3px;font-weight:900}
+.seasonBanner>div,.holidayGame{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seasonBanner button,#coachSpeed{padding:10px 16px;min-height:44px;background:#031524de;border:1px solid #ffffff54;border-radius:4px;color:white;font-weight:800}
+.seasonBanner button:hover,.seasonBanner button:focus-visible{background:var(--tone);color:#00142c}
+body .main .page .page-title{border:0;background:transparent;padding:4px 0;min-height:0}
+body .main .page .page-title h1{font-size:20px;letter-spacing:0}
+body .main .page :is(.desk,.panel,.iceBox,.quest,.market-card,.tournament-card,.mr-career-panel),body #modal .modal{background:linear-gradient(115deg,#102439f7,#08121ff5)!important;border:1px solid #d5faff26;border-radius:8px;box-shadow:0 6px 20px #0002}
+body .page :is(.desk,.iceBox,.panel) h2{color:var(--tone,#66fff1);font:900 clamp(18px,2vw,28px)/1.12 Arial}
+.main .page :is(input:not([type=checkbox],[type=range],[type=color]),select){max-width:100%;min-height:44px;background:#041424;color:white;border:1px solid #3e617a;border-radius:5px}
+#newyear .newyear-hero,.holidayLink{background:linear-gradient(90deg,#601029ed,transparent),url(holiday.png) right center/cover!important;color:white}
+#newyear .newyear-tree,#newyear .gift-icon{display:none!important}
+.holidayLink{width:100%;padding:20px;text-align:left;font:900 18px Arial;border:0;margin:10px 0}
+.holidayGame,#matchArchive,#odds{background:linear-gradient(115deg,#00635c,#012435);padding:16px;border:1px solid #36ffda66;border-radius:6px;margin:12px 0}
+.holidayGame strong{color:#ffdc91;margin-inline:auto}
+#newyear :is(.newyear-shop-grid .panel,[data-season=holiday]),#newYearGiftTimeline>*{background:linear-gradient(135deg,#bd153a,#580721)!important;color:white;border:1px solid #ffd99399;border-radius:8px}
+#newyear .seasonBanner{min-height:clamp(190px,23vw,360px)}
+#newyear .seasonBanner button,#nyTrack button{border-color:#ffda8b}
+#market button[aria-pressed=true],#match [data-coach-plan][aria-pressed=true]{background:#28ffd8!important;color:#001721!important}
+#icePacks .foilPack{background:url(packs.png) 87% center/auto 100%!important;color:transparent;box-shadow:0 0 20px #ffc65944}
+#icePacks [data-icepack="1"] .foilPack{background-image:url(holiday.png)!important}
+#icePacks [data-icepack="0"] .foilPack{background:url(aurora.png) center/cover!important}
+#icePacks button{min-width:145px}
+#swaps .picked,#rewards .picked{outline:3px solid #17ffbc;outline-offset:-3px}
+#clubObjectives article,#mrDailyGrid>*{border-bottom:2px solid var(--tone)}
+#stadium .stands{background:linear-gradient(#00142450,#00142488),url(winter-stadium.webp) center/cover}
+#match .matchHud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+#match:has(.in-play) .seasonBanner{display:none}
+#careerPage .mr-league-table tr:nth-child(even){background:#2fcceb0e}
+#careerPage .mr-club-picker button{border-bottom:2px solid #51ffdb}
+#matchArchive summary,#odds summary{cursor:pointer;font-weight:800}
+#matchArchive p{border-bottom:1px solid #ffffff23;padding:10px}
+.proCard.tier-event{--shape:polygon(0 5%,22% 5%,50% 0,78% 5%,100% 5%,97% 42%,100% 86%,50% 100%,0 86%,3% 42%);--rad:3px!important}
+.proCard.tier-event .prLines{background:linear-gradient(150deg,#00438266,#02225455),url(winter-stadium.webp) center/cover;opacity:.63}
+.proCard.midnight .prLines{background:linear-gradient(125deg,#b40835a8,#3d001866),url(holiday.png) right center/cover}
+.proCard.tier-event:before{background:linear-gradient(130deg,#fff1ad,#e69937 12%,#fff5cd 22%,var(--c) 40%,white 55%,#c88a25 75%,#ffe8aa)}
+.proCard .prText{background:linear-gradient(transparent,#001329e8 40%);padding:5% 0 3%}
+@media(hover:hover){.market-card .proCard,.iceRow .proCard{transition:transform .19s}.market-card:hover .proCard,.iceRow button:hover .proCard{transform:translateY(-4px) scale(1.03)}}
+@media(prefers-reduced-motion:no-preference){#modal.show .proCard{animation:reveal27 .65s ease-out}@keyframes reveal27{from{transform:perspective(800px) rotateY(85deg) scale(.6);opacity:0}70%{transform:scale(1.04)}}}
+.studio27{background:#041425;color:white}
+.studio27 header{background:linear-gradient(90deg,#031528,#003e53a8),url(kit.png) right center/cover;padding:24px;display:flex;flex-wrap:wrap;gap:10px}
+.studio27 :is(button.active,.load,#export:not(:disabled)){background:linear-gradient(110deg,#16ffa7,#21d3ff);color:#031425}
+.studio27 #tabs{display:flex;overflow:auto;gap:6px}
+.studio27 #tabs button{flex:none;min-height:44px}
+@media(max-width:760px){
+.seasonBanner{padding:16px 10px;background-position:74% center}
+.seasonBanner button{padding:8px;font-size:12px}
+.holidayGame>*{width:100%;text-align:center}
+.studio27 :is(main,.grid,.event-layout,.row){display:grid;grid-template-columns:minmax(0,1fr);max-width:100%}
+.studio27 .hidden{display:none!important}
+.studio27 :is(input,select,textarea){min-width:0;max-width:100%}
+#match .matchHud button{padding:8px}
+}
+
+#settings :is(input,select,button,label,div,section){min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box} #settings input[type=file]{width:100%}
+
+#market .filters{display:flex!important;flex-wrap:wrap!important;gap:6px}#market .filters>*{max-width:100%;min-width:0}#marketSearch{flex:1 1 190px}#marketSort{flex:1 1 150px}#clubObjectives article{padding:14px;background:linear-gradient(110deg,#133045,#071925)}#clubObjectives progress{accent-color:#21ffbd} #swaps button:disabled{opacity:.5}

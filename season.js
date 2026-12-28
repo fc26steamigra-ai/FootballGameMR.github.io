@@ -49,8 +49,9 @@ q('#dealSeries').onchange=choices;
 q('#swaps').onclick=e=>{const b=e.target.closest('[data-piece]');if(!b)return;const id=b.dataset.piece;if(selected.has(id))selected.delete(id);else if(selected.size<terms().n)selected.add(id);refreshDesk()};
 q('#confirmTrade').onclick=()=>{if(!valid()||!confirm('Отдать выбранные карты и '+terms().fee+' монет за '+reward.name+'?'))return;
  state.coins-=terms().fee;state.players=state.players.filter(p=>!selected.has(p.id));state.reserve=state.reserve.filter(id=>!selected.has(id));selected.clear();const p=give(reward);if(!terms().event)delete p.eventKey;commit();modal('ОБМЕН ЗАВЕРШЁН',p.name,MRCards.html(p))};
+const standRate=Math.max(1,Math.min(50000,Number(cfg.standRate)||4000));
 function arenaIncome(){
- return (state.stadiumLevel-1)*1500+Math.max(0,Number(s.stands)||0)*4000;
+ return (state.stadiumLevel-1)*1500+Math.max(0,Number(s.stands)||0)*standRate;
 }
 window.payArenaTickets=(mode)=>{
  const income=arenaIncome();
@@ -86,23 +87,25 @@ panel('home',test?'Тестовый клуб':'Сезон льда','WINTER • 
 
 function give(p){const a={...p,id:'ice_'+Date.now()+'_'+Math.random(),eventKey:p.id,price:0};state.players.push(a);state.reserve.push(a.id);return a}
 function commit(){save();updateWallet();drawSquad();render()}
-const packs=[['Ледник',Number(cfg.cost)||75,pool.filter(p=>p.event!=='newyear')],['Полночь',125,pool.filter(p=>p.event==='newyear')],['Звёзды',225,pool.filter(p=>p.ovr>=80)]];
+const fmt=n=>n.toLocaleString('ru');
+const packs=[['Ледник',Number(cfg.cost)||75,pool.filter(p=>p.event!=='newyear')],['Полночь',Math.max(1,Number(cfg.midnightCost)||125),pool.filter(p=>p.event==='newyear')],['Звёзды',Math.max(1,Number(cfg.starCost)||225),pool.filter(p=>p.ovr>=80)]];
+window.packCatalog=packs;
 function track(id,key,n,goals){
- q(id).innerHTML='<p>'+n+' матчей • засчитываются обычные матчи</p><div class="iceRow">'+goals.map((v,i)=>{const done=s.got.includes(key+i);return `<button data-prize="${key+i}" data-goal="${v}" ${done||n<v?'disabled':''}>${v} игр<br>${done?'✓ Получено':i===3?'★ Карточка':(i+1)*50+' ◆'}</button>`}).join('')+'</div>'
+ q(id).innerHTML='<p>'+n+' матчей • прогресс за завершённые игры</p><div class="iceRow">'+goals.map((v,i)=>{const done=s.got.includes(key+i);return `<button data-prize="${key+i}" data-goal="${v}" ${done||n<v?'disabled':''}>${v} игр<br>${done?'Получено':i===3?'Карточка':(i+1)*50+' ◆'}</button>`}).join('')+'</div>'
 }
 function render(){
  if(isOpen('winter'))track('#iceTrack','I',s.games,[1,3,6,10]);else q('#iceTrack').textContent='Зимнее событие недоступно.';track('#weekTrack','W',s.weekGames,[1,2,4,7]);if(isOpen("newyear"))track('#nyTrack','N',s.holiday,[1,2,3,5]);else q('#nyTrack').textContent='Доступно с '+(cfg.start||'2026-12-21')+' по '+(cfg.end||'2027-01-10');
  q('#icePacks').innerHTML=packs.map(([name,cost,list],i)=>`<button data-icepack="${i}" ${!isOpen(i===1?"newyear":"winter")?'disabled':''}><div class="foilPack">27</div>${name} · ${cost} ◆<br>от ${Math.min(...list.map(p=>p.ovr))} OVR</button>`).join('');
- q('#standText').textContent=(12000+s.stands*6000)+' мест • доход за матч '+s.stands*2500+' ●';q('#buildStand').disabled=s.stands>=6;q('#buildStand').textContent=s.stands>=6?'Арена завершена':'Расширить • '+(s.stands+1)*25000+' ●';
+ q('#standText').textContent=(12000+s.stands*6000)+' мест • доход за матч '+s.stands*2500+' ●';q('#buildStand').disabled=s.stands>=6;q('#buildStand').textContent=s.stands>=6?'Арена завершена':'Расширить • '+(s.stands+1)*25000+' ● · +6 000 мест · +'+fmt(standRate)+' за матч · окупится за '+Math.ceil((s.stands+1)*25000/standRate)+' игр';
  refreshDesk();paintArena();
 }
-window.recordFestivalMatch=id=>{if(id==='winter')s.games++;else if(id==='newyear')s.holiday++;render()};
+window.recordFestivalMatch=id=>{if(id==='winter')s.games++;else if(id==='newyear')s.holiday++;s.weekGames++;render()};
 window.recordGame=()=>{if(isOpen('winter'))s.games++;s.weekGames++;if(isOpen("newyear"))s.holiday++;window.payArenaTickets("Клуб");render()};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.plan!=null)window.icePlan=Number(d.plan);
- if(b.id==='buildStand'){const cost=(s.stands+1)*25000;if(state.coins<cost||s.stands>=6)return toast('Недостаточно монет');state.coins-=cost;s.stands++;commit();toast("Трибуны улучшены · +4 000 монет за матч")}
- if(d.icepack!=null){const [,cost,list]=packs[d.icepack];if(!list.length||state.gems<cost)return toast('Недостаточно самоцветов или нет игроков');state.gems-=cost;const p=give(list[Math.floor(Math.random()*list.length)]);state.stats.packs=(state.stats.packs||0)+1;document.dispatchEvent(new CustomEvent('mr:game-stat',{detail:{stat:'packs',amount:1}}));commit();modal('НАБОР ОТКРЫТ',p.name,MRCards.html(p))}
+ if(b.id==='buildStand'){const cost=(s.stands+1)*25000;if(state.coins<cost||s.stands>=6)return toast('Недостаточно монет');state.coins-=cost;s.stands++;commit();toast("Трибуны улучшены · +"+fmt(standRate)+" монет за матч")}
+ if(d.icepack!=null){const [,cost,list]=packs[d.icepack];if(state.players.length>=500)return toast('В клубе уже 500 игроков');if(!list.length||state.gems<cost)return toast('Недостаточно самоцветов или нет игроков');state.gems-=cost;const p=give(list[Math.floor(Math.random()*list.length)]);state.stats.packs=(state.stats.packs||0)+1;document.dispatchEvent(new CustomEvent('mr:game-stat',{detail:{stat:'packs',amount:1}}));commit();modal('НАБОР ОТКРЫТ',p.name,MRCards.html(p))}
  if(d.prize&&!s.got.includes(d.prize)){const [k,i]=d.prize;if(({W:s.weekGames,I:s.games,N:isOpen("newyear")?s.holiday:0})[k]<+d.goal)return;s.got.push(d.prize);if(i==='3'){const p=give(k==='N'?packs[1][2][0]:pool[k==='W'?1:0]);modal('КАРТА СОБЫТИЯ',p.name,MRCards.html(p))}else state.gems+=(1+Number(i))*50;commit()}
  if(b.dataset.page||b.dataset.go||b.dataset.hub)refreshDesk()
 });

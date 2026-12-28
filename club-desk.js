@@ -28,12 +28,14 @@
   q('#quests').append(archive);
  }
  state.clubPlan??={};
- const stats=()=>({matches:Number(state.stats?.matches)||0,wins:Number(state.stats?.wins)||0,goals:Number(state.stats?.goals)||0});
+ const stats=()=>({packs:Number(state.stats?.packs)||0,buys:Number(state.stats?.buys)||0,matches:Number(state.stats?.matches)||0,wins:Number(state.stats?.wins)||0,goals:Number(state.stats?.goals)||0});
  const resetKey=weekly=>{
   const d=new Date();if(weekly)d.setDate(d.getDate()-(d.getDay()+6)%7);
   return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
  };
  const objectives=[
+  {id:'weekly-sign',scope:'week',stat:'buys',goal:1,gems:20,title:'Подписать игрока на рынке'},
+  {id:'weekly-pack',scope:'week',stat:'packs',goal:2,coins:12000,title:'Открыть два набора'},
   {id:'daily-game',scope:'day',stat:'matches',goal:1,coins:8000,title:'Выйти на поле'},
   {id:'daily-goals',scope:'day',stat:'goals',goal:2,gems:12,title:'Забить два гола'},
   {id:'weekly-games',scope:'week',stat:'matches',goal:5,coins:25000,gems:25,title:'Провести пять матчей'},
@@ -43,6 +45,7 @@
   for(const scope of ['day','week']){
    const key=resetKey(scope==='week');
    if(state.clubPlan[scope]?.key!==key)state.clubPlan[scope]={key,base:stats(),claimed:[]};
+   for(const [key,value] of Object.entries(stats()))state.clubPlan[scope].base[key]??=value;
   }
  }
  function progress(o){return Math.max(0,stats()[o.stat]-(state.clubPlan[o.scope].base[o.stat]||0))}
@@ -71,5 +74,7 @@
  for(const [id,render] of [['quests',renderTasks],['store',renderWallet]]){
   new MutationObserver(()=>{if(q('#'+id).classList.contains('active'))render()}).observe(q('#'+id),{attributes:true,attributeFilter:['class']});
  }
+ document.addEventListener('coach:end',renderTasks);
+ setInterval(()=>{if(state.clubPlan.day.key!==resetKey(false)||state.clubPlan.week.key!==resetKey(true)){renderTasks();save()}},1000);
  renderWallet();renderTasks();save();
 })();

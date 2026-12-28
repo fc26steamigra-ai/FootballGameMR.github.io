@@ -39,9 +39,9 @@
   if(!WinterCalendar.range('newyear').open)return null;
   const day=localDay();
   if(state.newYearCoach?.day===day&&state.newYearCoach.played>=3)return null;
-  return {label:'New Year XI',rating:71,returnPage:'newyear',onFinish(result){
+  let resultRecorded=false;return {label:'New Year XI',rating:71,returnPage:'newyear',onFinish(result){
    if(state.newYearCoach?.day!==day)state.newYearCoach={day,played:0};
-   const progress=state.newYearCoach;
+   const progress=state.newYearCoach;if(resultRecorded)return;resultRecorded=true;
    if(progress.played>=3)return;
    progress.played++;
    const won=result.home>result.away,tied=result.home===result.away;

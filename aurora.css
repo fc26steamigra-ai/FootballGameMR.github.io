@@ -1,0 +1,36 @@
+body{background:radial-gradient(ellipse at 30% 0,#006074,transparent 58%),linear-gradient(130deg,#011024,#062546) fixed!important}
+body .sidebar,body header.topbar{background:#031426ed!important}
+body .sidebar .nav.active,body .winterNav button[aria-expanded=true],body .main .page button.primary:not(:disabled),body .modal button.primary{background:linear-gradient(115deg,#05ffad,#23deff)!important;color:#001721!important}
+body .main .page :is(.panel,.iceBox,.quest,.pack,.page-title),body .modal{border-radius:7px;background-color:#081725}
+body .main .page h1{font-family:Arial,sans-serif;font-weight:1000;color:white}
+#home>.winterHero,#home>.hero{display:none!important}
+#aurora{display:grid!important;grid-template-columns:58% 42%;background:linear-gradient(0deg,#001126 2%,transparent 55%),url(aurora.png) 72% top/cover;min-height:clamp(380px,69svh,810px);overflow:hidden;border-radius:10px;align-items:end}
+#aurora button,#iceLinks button{font:900 clamp(13px,1.35vw,25px) Arial;color:white;background:#091c32bb;border:1px solid #afffff50;border-radius:6px;min-height:46px;text-transform:uppercase;transition:filter .2s,transform .2s}
+#aurora button:hover,#iceLinks button:hover{filter:brightness(1.2);transform:translateY(-2px);border-color:white}
+#aurora .campaign{padding:5%;text-shadow:0 3px 14px #001627}
+#aurora strong{letter-spacing:3px;color:#67fff1}
+#aurora h2{font:italic 1000 clamp(36px,5vw,90px)/.93 Arial;color:white;margin:10px 0 22px}
+#aurora .campaign button{background:linear-gradient(110deg,#ffdf88,#ffeec7);color:#081221;padding:0 10%;border-radius:40px}
+#aurora .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5%;align-self:center}
+#aurora .modes button{min-height:100px;background:linear-gradient(125deg,#005889,#00a68f);display:grid;place-items:center}
+#aurora small{color:white;font:700 14px Arial}
+#aurora .modes button:first-child{grid-column:span 2;min-height:160px;background:linear-gradient(0deg,#001126db,transparent),url(winter-stadium.webp) center/cover;font-size:30px}
+#aurora .modes button:last-child{background:linear-gradient(120deg,#00ff79,#1bf7ce);color:#001821}
+#aurora svg{width:36px}
+#aurora .shortcuts,#iceLinks{display:flex;grid-column:span 2;align-self:end;background:linear-gradient(#14374b,#041322);border-top:2px solid #24ffe4;overflow:auto}
+#aurora .shortcuts button,#iceLinks button{flex:1;background:transparent;border-radius:0;padding:10px 4px}
+#aurora .shortcuts button:last-child{color:#15ff94}
+#event .event-match-panel{background:linear-gradient(90deg,#02112bfa,#00224388),url(aurora.png) center 22%/cover!important;min-height:225px;display:flex;flex-wrap:wrap;gap:14px;padding:4%;scroll-margin-top:100px}
+#eventMatchPlay[hidden]{display:none!important}
+#winterCoachLimit{color:#40ffe0;background:#011628;padding:12px;font-weight:bold}
+#event :is(#dailyQuests,#eventPathRewards,#eventPlayerMarket){scroll-margin-top:110px}
+@media(max-width:740px){
+#aurora{display:block!important;background-size:auto 340px;background-repeat:no-repeat;background-position:center top;background-color:#021628}
+#aurora .campaign{padding-top:155px;background:linear-gradient(transparent 35%,#01162b)}
+#aurora .modes{padding:8px}
+#aurora .modes button:first-child{min-height:84px;font-size:22px}
+#aurora .modes button{min-height:70px}
+#aurora .shortcuts{flex-wrap:wrap}
+#aurora .shortcuts button{font-size:11px;flex-basis:30%}
+#iceLinks button{font-size:11px}
+}

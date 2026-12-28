@@ -4,7 +4,7 @@
  root.className='playable desk';
  root.innerHTML=`<header><div><h2>Тренерский матч</h2><p>Выбирай стиль игры и управляй заменами. Команда играет сама.</p></div><button id="kickoff2d" class="primary">Начать тренерский матч</button></header>
  <div id="playableField" hidden>
- <div class="matchHud"><strong id="pitchScore"></strong><span id="pitchClock"></span><button id="pitchPause">Пауза</button></div>
+ <div class="matchHud"><strong id="pitchScore"></strong><span id="pitchClock"></span><button id="coachSpeed">1×</button><button id="pitchPause">Пауза</button></div>
  <canvas width="840" height="500" aria-label="Игровое поле"></canvas>
  <p id="pitchMessage" aria-live="polite"></p>
  <div class="coachControls">
@@ -186,6 +186,9 @@
     navigate(game.setup.returnPage||'home');
     game.setup.onFinish(result);
    }else finishMatch();
+   const st=result.stats;
+   state.coachLog=[{name:game.setup.label||'Клуб',score:result.home+' : '+result.away,shots:st.shotsHome+' : '+st.shotsAway,saves:(st.savesHome||0)+' : '+(st.savesAway||0)},...(state.coachLog||[])].slice(0,12);
+   save();document.dispatchEvent(new Event('coach:end'));
    q('#kickoff2d').disabled=false;
    note('Матч окончен. Удары '+result.stats.shotsHome+' : '+result.stats.shotsAway+' · Пасы '+result.stats.passesHome+' : '+result.stats.passesAway+' · Сейвы '+(result.stats.savesHome||0)+' : '+(result.stats.savesAway||0)+'.');
   }
@@ -195,7 +198,7 @@
   if(!running())return;
   const dt=Math.min(.04,(now-last)/1000);
   last=now;
-  if(!game.paused&&page.classList.contains('active')&&!document.hidden)update(dt);
+  if(!game.paused&&page.classList.contains('active')&&!document.hidden){for(let i=0;i<game.speed&&running();i++)update(dt);}
   fieldDraw();
   if(running()&&!game.paused&&!document.hidden&&page.classList.contains('active'))frame=requestAnimationFrame(loop);
  }
@@ -208,7 +211,7 @@
    navigate('match');
   }else if(!matchPlayback.beginManual())return;
   const home=makeTeam('home',setup),away=makeTeam('away',setup);
-  game={previous,setup,home,away,players:[...home,...away],elapsed:0,nextShot:2,paused:false,plan:'balance',subs:0,used:new Set()};
+  q("#coachSpeed").textContent="1×";game={speed:1,previous,setup,home,away,players:[...home,...away],elapsed:0,nextShot:2,paused:false,plan:'balance',subs:0,used:new Set()};
   kickoff(Math.random()<.5?'home':'away');
   for(const b of root.querySelectorAll('[data-coach-plan]'))b.setAttribute('aria-pressed',String(b.dataset.coachPlan==='balance'));
   q('#coachPress').value='0';
@@ -221,6 +224,7 @@
   q('#pitchScore').textContent='0 : 0';note(setup.label?'Соперник · '+setup.label:'Матч начался');
   wake();
  }
+ q('#coachSpeed').onclick=e=>{if(!running())return;game.speed=game.speed===4?1:game.speed*2;e.target.textContent=game.speed+'×'};
  window.startCoachMatch=start;
  q('#kickoff2d').onclick=()=>start();
  q('#pitchPause').onclick=()=>{if(!running())return;game.paused=!game.paused;q('#pitchPause').textContent=game.paused?'Продолжить':'Пауза';wake()};
