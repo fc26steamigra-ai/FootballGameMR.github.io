@@ -1,11 +1,5 @@
 (()=>{
  const q=s=>document.querySelector(s);
- const groups=[
-  ['Клуб',['home','squad','development','stadium','settings']],
-  ['Играть',['match','career','tournaments']],
-  ['Сезон',['event','pass','newyear','quests','daily']],
-  ['Рынок',['market','store','exchanges']]
- ];
  const home=q('#home'),intro=q('#proHome');
  if(intro){
   const hero=document.createElement('header');
@@ -46,37 +40,50 @@
  }
  profileStats();
  new MutationObserver(()=>{if(q('#settings.active'))profileStats()}).observe(q('#settings'),{attributes:true,attributeFilter:['class']});
- const menu=document.createElement('nav');
- menu.className='winterNav';
- menu.setAttribute('aria-label','Разделы');
- menu.innerHTML='<button data-back41>Назад</button><button data-wpage="home">Главная</button><button data-open41>Все разделы</button>';
- const drawer=document.createElement('dialog');
- drawer.id='routes41';
- drawer.innerHTML='<button data-close41>Закрыть</button>'+groups.map(([label,ids])=>'<h3>'+label+'</h3><div>'+ids.map(id=>'<button data-wpage="'+id+'">'+(q('.nav[data-page="'+id+'"] span')?.textContent||({career:'Карьера',newyear:'Новый год'})[id]||id)+'</button>').join('')+'</div>').join('');
- document.body.append(menu,drawer);
+ const side=q('.sidebar'), bar=document.createElement('div');
+ const narrow=matchMedia('(max-width:639px)'),mobile=matchMedia('(max-width:1024px)');
+ side.id='clubNavigation';
+ bar.id='bar42';
+ bar.innerHTML='<button aria-controls="clubNavigation" aria-expanded="false">Меню</button><button>Назад</button><button>Главная</button>';
+ const shade=document.createElement('div');shade.id='shade42';
+ document.body.prepend(bar,shade);
+ const [toggle,back,homeButton]=bar.children;
+ function open(show){
+   document.body.classList.toggle('drawer42',show);
+   toggle.setAttribute('aria-expanded',String(show));
+   toggle.textContent=show?'Закрыть':'Меню';
+   if(show)side.querySelector('.nav.active')?.scrollIntoView({block:'nearest'});
+ }
+ toggle.onclick=()=>open(!document.body.classList.contains('drawer42'));
+ shade.onclick=()=>open(false);
+ side.addEventListener('click',e=>{if(e.target.closest('.nav'))open(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
+ narrow.addEventListener('change',()=>open(false));
  let current='home',trail=[],returning=false;
- new MutationObserver(()=>{
-  const next=q('.page.active')?.id?.replace('careerPage','career');
-  if(!next||next===current)return;
-  if(!returning)trail.push(current);
-  returning=false;current=next;
-  if(next==='home')trail=[];
-  if(matchMedia('(max-width:1024px)').matches){close();window.scrollTo(0,0)}
- }).observe(q('main'),{subtree:true,attributes:true,attributeFilter:['class']});
- function close(){if(drawer.open)drawer.close()}
- drawer.onclick=menu.onclick=e=>{
-  const button=e.target.closest('button');
-  if(!button){if(e.target===drawer)close();return}
-  if(button.hasAttribute('data-open41')){drawer.showModal();return}
-  close();
-  if(button.hasAttribute('data-close41'))return;
-  let id=button.dataset.wpage;
-  if(button.hasAttribute('data-back41')){
-   if(q('#careerPage.active')&&q('.mr-career-tabs .active:not([data-career-tab=hub])')){q('[data-career-tab=hub]')?.click();window.scrollTo(0,0);return}
-   id=trail.pop()||'home';returning=id!==current;
-  }
-  const link=q('.nav[data-page="'+id+'"]');
-  if(link)link.click();else if(id==='newyear')q('#openNewYear')?.click();else navigate(id);
-  window.scrollTo(0,0);
+ const active=()=>q('.page.active')?.id.replace('careerPage','career');
+ function update(){
+   const next=active();
+   if(!next||next===current)return;
+   if(!returning)trail.push(current);
+   returning=false;current=next;
+   if(next==='home')trail=[];
+   if(mobile.matches){open(false);window.scrollTo(0,0)}
+ }
+ const observer=new MutationObserver(update);
+ document.querySelectorAll('main .page').forEach(page=>observer.observe(page,{attributes:true,attributeFilter:['class']}));
+ observer.observe(q('main'),{childList:true});
+ function go(id){
+   open(false);
+   const target=Array.from(side.querySelectorAll('.nav')).find(b=>b.dataset.page===id);
+   (target||side.querySelector('[data-page=home]')).click();
+   update();returning=false;window.scrollTo(0,0);
+ }
+ homeButton.onclick=()=>go('home');
+ back.onclick=()=>{
+   if(document.body.classList.contains('drawer42'))return open(false);
+   if(q('#careerPage.active .mr-career-tabs .active:not([data-career-tab=hub])')){
+    q('#careerPage .mr-career-tabs [data-career-tab=hub]')?.click();window.scrollTo(0,0);return;
+   }
+   returning=true;go(trail.pop()||'home');
  };
 })();

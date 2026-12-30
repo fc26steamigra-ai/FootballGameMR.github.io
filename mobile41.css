@@ -1,22 +1,37 @@
 .euro41{background:radial-gradient(ellipse at top right,#1846a8,transparent 55%),#081935!important}.euro41 b,.mine41{color:#54ffe0}.euro41 p{padding:7px 0;border-bottom:1px solid #ffffff17}
+#bar42,#shade42{display:none}
 @media(max-width:1024px){
-body .sidebar{display:none!important}body .main{width:100%!important;margin:0!important;min-width:0;padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
-body .winterNav{position:fixed!important;inset:auto 0 0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;background:#051a30!important;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:900!important;box-shadow:0 -4px 20px #0005}
-body .winterNav button{display:block!important;min-height:44px!important;min-width:0;padding:4px!important;border-radius:9px;background:#133451;color:#fff;font:bold 13px system-ui;border:1px solid #ffffff20;touch-action:manipulation}
-body .winterNav :is([data-back41],[data-wpage=home],[aria-expanded=true]){background:#46ead4;color:#012230}
-body .winterNav>div:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;position:absolute;inset:auto 6px 100%;background:#092440;padding:10px;gap:6px;border-radius:14px;max-height:calc(100dvh - 120px);overflow:auto}
-body .winterNav>div[hidden]{display:none!important}
+ body{--strip:calc(54px + env(safe-area-inset-top));--rail:clamp(146px,20vw,190px);padding:var(--strip) 0 0!important}
+ body .shell{display:block!important;padding-left:var(--rail);min-height:0}
+ body .shell main.main{width:100%!important;margin:0!important;min-width:0;padding-bottom:calc(40px + env(safe-area-inset-bottom))!important}
+ body header.topbar{position:static!important}
+ #bar42{position:fixed;inset:0 0 auto;z-index:902;display:flex;gap:7px;align-items:center;padding:env(safe-area-inset-top) 10px 0;height:var(--strip);background:#031426;border-bottom:1px solid #264260}
+ #bar42:before{content:'MR FOOTBALL 27';font:900 italic 15px Arial;color:#68eaff;margin-right:auto}
+ #bar42 button{flex:1;max-width:148px;min-height:44px;background:#133451;color:#fff;border:1px solid #275577;border-radius:9px;font:700 14px system-ui;touch-action:manipulation}
+ #bar42 button:first-child{display:none;background:#30f2ca;color:#002034}
+ body .shell aside.sidebar{display:block!important;position:fixed!important;inset:var(--strip) auto 0 0!important;height:auto!important;max-height:none!important;width:var(--rail)!important;overflow:auto!important;overscroll-behavior:contain;background:#041a2e!important;z-index:901!important;padding:8px 6px calc(18px + env(safe-area-inset-bottom))!important;box-shadow:2px 0 14px #0003}
+ body .shell aside.sidebar>:not(nav){display:none!important}
+ body .shell aside.sidebar nav{display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;gap:3px!important;padding:0!important;margin:0!important;overflow:visible!important;height:auto!important;max-height:none!important}
+ body .shell aside.sidebar nav .nav{display:flex!important;flex:none!important;align-items:center!important;justify-content:flex-start!important;flex-direction:row!important;min-width:0!important;width:100%!important;min-height:46px!important;white-space:normal!important;text-align:left!important;padding:8px!important;touch-action:manipulation;transform:none!important;font-size:0!important;pointer-events:auto!important}
+ body .shell aside.sidebar nav .nav span{display:block!important;font:700 13px/1.2 system-ui!important;margin:0!important}
+ body .shell aside.sidebar nav .nav.active{color:#002139!important}
+ html{scroll-padding-top:var(--strip,60px);scroll-padding-bottom:16px}
 body #modal{z-index:2200!important;overflow:auto}body #modal .modal{max-height:90dvh;overflow:auto;max-width:96vw}
 body .mr-career-tabs{display:flex!important;overflow:auto!important;flex-wrap:wrap!important;gap:5px!important;height:auto!important;max-height:none!important}
 body .mr-career-tabs button{flex:1 0 auto!important;min-height:44px!important;display:block!important}
 body main :is(select,input:not([type=checkbox]),.primary,.outline){max-width:100%;min-width:0;min-height:44px;white-space:normal}
 body main :is(button,select){touch-action:manipulation}
 body .page.active{overflow-x:auto;min-width:0}
-html{scroll-padding-bottom:122px}
+
+ body .toast{pointer-events:none}
 }
-#routes41{width:min(94vw,480px);max-height:88dvh;overflow:auto;background:#09233c;color:white;border:1px solid #33789c;border-radius:20px;margin:auto;padding:16px}
-#routes41::backdrop{background:#010a18bb}
-#routes41 div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#routes41 h3{margin:12px 0 6px;color:#75efff}
-#routes41 button{min-height:44px;background:#163e61;color:white;border:1px solid #397297;border-radius:10px;font:600 14px system-ui}
-#routes41 [data-close41]{float:right;background:#2de8cb;color:#042236;padding:0 20px}
+@media(max-width:639px){
+ body .shell{padding-left:0}
+ #bar42:before{display:none}
+ #bar42 button:first-child{display:block}
+ #bar42 button{max-width:none}
+ body .shell aside.sidebar{display:none!important}
+ body.drawer42 .shell aside.sidebar{display:block!important;width:min(78vw,300px)!important}
+ body.drawer42 #shade42{display:block;position:fixed;inset:0;background:#0009;z-index:900}
+ body.drawer42{overflow:hidden!important}
+}
