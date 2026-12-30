@@ -11,6 +11,7 @@
  const output=host.querySelector('output'),media=new Audio();
  media.preload='none';
  const tracks=window.MRMusic?.slice()||[];
+ tracks.push({title:'Полночь • MR 27',artist:'MR Football',name:'Полночь',src:'midnight.wav'});
  const key='mr27_music_preferences';
  const prefs={volume:.35,shuffle:false,muted:false,playing:true,index:0};
  try{Object.assign(prefs,JSON.parse(localStorage.getItem(key))||{})}catch{}

@@ -1,0 +1,34 @@
+.u27{padding:clamp(14px,2vw,28px);margin:14px 0;background:linear-gradient(115deg,#113a59,#07172c 80%);border:1px solid #61d9ff55;border-radius:12px;color:#f4fbff;min-width:0;overflow-wrap:anywhere}
+.u27:empty{display:none}.u27 small{color:#8ffff0;letter-spacing:1px;font-weight:800}.u27 h3{margin:16px 0 8px;font:900 clamp(20px,2vw,32px)/1.1 'Segoe UI',sans-serif}.u27 p{line-height:1.55;color:#c1d9e7;font-size:14px}
+.u27>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.u27 :is(input,select,button){min-width:0;max-width:100%;margin:4px 2px;padding:10px;border-radius:6px;min-height:42px}
+body .main .page .u27 button{color:#052334;background:linear-gradient(115deg,#17eab1,#69edff);font:800 14px 'Segoe UI';border:0;white-space:normal}
+body .main .page .u27 button:disabled{background:#24415a;color:#a7c3d7;opacity:1}.u27 canvas{display:block;width:min(100%,660px);margin:14px auto}.u27 summary{cursor:pointer;color:#ffe69a;font-weight:850}
+#night27,.main #newyear .newyear-hero{background:linear-gradient(90deg,#021325ed,transparent),url(midnight.png) center/cover!important}
+body .main #newyear .newyear-hero{background:linear-gradient(90deg,#00162ba8,transparent),url(midnight.png) center right/cover!important}
+#night27{background:linear-gradient(102deg,#043d40,#052037 55%,#681831);border-color:#e4c68e}
+.path27{margin-block:14px}.path27 b{flex:1;background:#041e2d;border:1px solid #3c6170;border-radius:22px;padding:12px;text-align:center;font-size:13px}.path27 .lit{background:#b71937;border-color:#ffe7ab}
+.picks27 article{display:grid;justify-items:center;flex:1 1 152px;min-width:0}
+.wheel27{font-size:30px;text-align:center;animation:rotate27 1.6s ease-out both}
+@keyframes rotate27{from{transform:rotate(-1440deg)}to{transform:rotate(0)}}
+@media(prefers-reduced-motion:no-preference){.walk27{animation:walk27 .85s ease-out!important}@keyframes walk27{from{transform:perspective(680px) rotateY(90deg) scale(.5);filter:brightness(5)}to{transform:none;filter:none}}
+.main .page.active .u27{animation:enter27 .28s ease-out}@keyframes enter27{from{opacity:.3;transform:translateY(8px)}}
+#newyear .newyear-hero{animation:glow27 5s infinite alternate}@keyframes glow27{to{box-shadow:0 0 25px #0df7ff40,inset 0 0 35px #1cefff44}}}
+@media(max-width:600px){.u27 button{width:100%}.path27 b{padding:8px;font-size:11px}.u27>div>*{max-width:100%}}
+.wheel27{position:relative;width:184px;height:184px;margin:18px auto;border:6px solid #ffd576;border-radius:50%;background:conic-gradient(from -60deg,#006c63 0 120deg,#bc193c 120deg 240deg,#0e4d8c 240deg);box-shadow:0 0 24px #48ead755;animation-name:spin27}
+.wheel27 span{position:absolute;inset:10px;transform:rotate(0)}.wheel27 span:nth-child(2){transform:rotate(120deg)}.wheel27 span:last-child{transform:rotate(240deg)}
+@keyframes spin27{to{transform:rotate(var(--spin))}}
+.proCard.tier-legend,.proCard.tier-icon{filter:drop-shadow(0 0 9px #fbc355aa)}.proCard.tier-elite{filter:drop-shadow(0 0 8px #b478ff88)}.proCard.midnight{filter:drop-shadow(0 0 10px #6cf4ff99)}
+@media(prefers-reduced-motion:no-preference){body #newyear .newyear-hero{position:relative;overflow:hidden}body #newyear .newyear-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/79px 87px,radial-gradient(circle,#fffe 1px,transparent 1.8px) 0 0/131px 133px;animation:snow27 9s linear infinite;opacity:.5}@keyframes snow27{to{background-position:79px 174px,-131px 399px}}}
+@media(prefers-reduced-motion:reduce){.wheel27{animation:none;transform:rotate(var(--spin))}}
+
+body .sidebar .nav span{font:700 14px/1.2 'Segoe UI',Arial,sans-serif!important}
+body .main #night27{background:radial-gradient(ellipse at 98% 0%,#8d1938,transparent 50%),linear-gradient(115deg,#075655,#051933 75%)!important}
+body .main #night27 small{color:#ffe598}
+body .main .page.active .u27{animation:none}
+body .main #club27{background:linear-gradient(110deg,#12496a,#061d39 72%);border-top:3px solid #39f8cc}
+body .main #club27>div:not(.picks27){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+body .main #club27 button:disabled{opacity:1;color:#d0ebff}
+body .main .u27 input[type=color]{padding:2px;vertical-align:middle}
+@media(min-width:900px){#night27 .path27{max-width:750px}.u27 canvas{max-height:350px;object-fit:contain}}
+
+.draft-count{display:inline-block;position:relative;z-index:5;padding:3px 6px;border-radius:4px;background:#ffe279;color:#142132;font:bold 10px sans-serif;box-shadow:0 0 8px #ffd663;}

@@ -1,0 +1,58 @@
+#aurora{background:linear-gradient(90deg,#03132988,transparent 49%,#01142bd4 73%),url(kickoff.png) 100% 30%/81% auto no-repeat,#03162b;grid-template-columns:65% 35%;border:1px solid #377288;box-shadow:0 12px 52px #0006;position:relative;isolation:isolate}
+#aurora:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#001126 4%,transparent 52%),linear-gradient(90deg,#03162b 1%,transparent 28%)}
+#aurora .campaign{padding:5% 6%;align-self:center}
+#aurora h2{letter-spacing:-.05em;line-height:.91;color:#eafaff;text-shadow:0 4px 26px #011124}
+#aurora .campaign button{padding:0 24px;min-height:54px;background:linear-gradient(105deg,#ffcf67,#fff5c6 48%,#edbb55);border:1px solid #fff3ae;box-shadow:0 4px 24px #ffc74f30}
+#aurora .campaign button:after{content:"";display:inline-block;width:10px;height:10px;border-right:3px solid;border-top:3px solid;transform:rotate(45deg);margin:0 0 1px 14px}
+#aurora .modes{gap:10px;padding:5% 7% 5% 0}
+#aurora .modes button{min-width:0;border:1px solid #79ecffc9;box-shadow:inset 0 1px 1px #efffff73,0 6px 18px #0005;border-radius:12px;transition:transform .16s,filter .16s;padding:14px 5px}
+#aurora .modes button:first-child{background:linear-gradient(15deg,#001531 2%,#06182c22 86%),url(winter-stadium.webp) center/cover;place-items:end start;font-size:clamp(22px,2.4vw,44px);padding:16px;align-content:space-between}
+#aurora .modes button:first-child small{color:#092739;background:#57f8db;padding:6px 10px;border-radius:4px;font-size:12px;letter-spacing:1px}
+#aurora .modes button:nth-child(2){background:linear-gradient(120deg,#152f69,#11698a 68%,#00aa97)}
+#aurora .modes button:last-child{background:linear-gradient(115deg,#05f392,#62ffdf);font-style:italic}
+#aurora .shortcuts button{font-size:clamp(12px,1.15vw,20px);min-height:56px;text-transform:uppercase}
+#aurora button:focus-visible,.agents27 button:focus-visible{outline:3px solid #f5d276;outline-offset:-4px}
+#aurora button:active{transform:scale(.97)}
+.agents27{min-width:0;max-width:100%;margin-bottom:14px}
+.agents27 summary{cursor:pointer;font-size:20px;font-weight:900;color:#6bffe1}
+.agents27>div{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px 0 14px}
+.agents27 article{display:grid;justify-items:center;gap:7px;flex:0 0 184px;scroll-snap-align:start;background:linear-gradient(130deg,#103458,#07192c);border-radius:12px;border:1px solid #335876;padding:12px 6px}
+.agents27 article b{font-size:14px}
+.agents27 .face27{width:102px;height:137px}
+.agents27 article button{font-size:12px;padding:10px}
+#mrCareerTabContent .arena27{background:linear-gradient(105deg,#011227fa,#062345b5),url(winter-stadium.webp) center/cover;padding:20px;margin-bottom:12px;border:1px solid #4598b0}
+.arena27 h2{overflow-wrap:anywhere;font-size:clamp(17px,2vw,32px)}
+.arena27 span,.movement27{color:#67ffdc}
+.watch27{margin:6px 8px 6px 0}
+#cloudStatus{overflow-wrap:anywhere}
+#settings .u27 form label{display:grid;min-width:0;gap:5px}
+#settings .u27 form input{width:100%;min-width:0;font-size:16px}
+#settings .u27 [hidden]{display:none!important}
+@media(min-width:741px){#aurora{background-size:cover,auto 100%,auto;background-position:center,right 14vw center,center}}
+@media(max-width:740px){
+ #aurora{background:linear-gradient(0deg,#04162c,transparent 85%),url(kickoff.png) 42% top/auto 266px no-repeat,#04162c}
+ #aurora .campaign{padding:102px 16px 18px;background:linear-gradient(0deg,#04162c,transparent 58%)}
+ #aurora .campaign button{min-height:44px;padding:0 16px}
+ #aurora .modes{padding:0 10px 12px;gap:8px}
+ #aurora .modes button:first-child{min-height:94px;padding:12px}
+ #aurora .modes button:not(:first-child){min-height:76px;padding:9px}
+ #aurora svg{width:26px}
+ #aurora .shortcuts button{font-size:11px;min-height:44px}
+ #mrCareerTabContent .arena27{padding:12px}
+}
+
+.face27 .fnlPortrait{position:absolute;width:82%;aspect-ratio:1;right:1%;top:14%;background-image:url(faces-fnl.png);background-size:600% 600%;mask-image:radial-gradient(ellipse at 50% 40%,black 53%,transparent 77%)}
+.face27:has(.fnlPortrait) .monogram{visibility:hidden}
+@media(min-width:741px){#aurora:before{background:linear-gradient(0deg,#001126 4%,transparent 52%),linear-gradient(90deg,#03162b7a 1%,transparent 32%,transparent 59%,#03162b 79%)}}
+@media(max-width:740px){
+ .shell,.shell .main,body .shell .main .page{min-width:0!important;max-width:100vw!important;box-sizing:border-box}
+ body .shell .main{width:100%!important;padding-left:12px!important;padding-right:12px!important}
+ #home,#home>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ #aurora{width:100%;min-height:0}
+ #aurora .campaign{background:linear-gradient(90deg,#03142c99,transparent 80%),linear-gradient(0deg,#04162c,transparent 58%)}
+ #aurora .shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #aurora .shortcuts button{padding-inline:1px;min-width:0;font-size:clamp(9px,2.65vw,12px)}
+ #aurora .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .topbar .wallet{max-width:100%;overflow:auto}
+ .topbar .wallet>div{min-width:0;flex:1}
+}

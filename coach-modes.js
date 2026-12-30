@@ -60,6 +60,7 @@
   if(mode==='winter')window.refreshWinterCoachLimit?.();
   const setup=mode==='career'?window.beginManagedCareer?.():mode==='newyear'?newYear():window.matchModes?.[mode]?.();
   if(setup){
+   setup.draftEvent = mode==='newyear'||mode==='winter';
    if(mode==='winter'){
     const finish=setup.onFinish;
     setup.onFinish=result=>{finish(result);window.refreshWinterCoachLimit?.();};

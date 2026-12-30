@@ -49,20 +49,34 @@
  const menu=document.createElement('nav');
  menu.className='winterNav';
  menu.setAttribute('aria-label','Разделы');
- menu.innerHTML=groups.map(([label,ids],i)=>`<button type="button" aria-expanded="false" aria-controls="winterMenu${i}" data-navgroup="${i}">${label}</button><div hidden id="winterMenu${i}">${ids.map(id=>`<button data-wpage="${id}">${({career:'Карьера',newyear:'Новый год'})[id]||q('.nav[data-page="'+id+'"] span')?.textContent||id}</button>`).join('')}</div>`).join('');
- document.body.append(menu);
- function close(){for(const b of menu.querySelectorAll('[data-navgroup]')){b.setAttribute('aria-expanded','false');q('#'+b.getAttribute('aria-controls')).hidden=true}}
- menu.onclick=e=>{
+ menu.innerHTML='<button data-back41>Назад</button><button data-wpage="home">Главная</button><button data-open41>Все разделы</button>';
+ const drawer=document.createElement('dialog');
+ drawer.id='routes41';
+ drawer.innerHTML='<button data-close41>Закрыть</button>'+groups.map(([label,ids])=>'<h3>'+label+'</h3><div>'+ids.map(id=>'<button data-wpage="'+id+'">'+(q('.nav[data-page="'+id+'"] span')?.textContent||({career:'Карьера',newyear:'Новый год'})[id]||id)+'</button>').join('')+'</div>').join('');
+ document.body.append(menu,drawer);
+ let current='home',trail=[],returning=false;
+ new MutationObserver(()=>{
+  const next=q('.page.active')?.id?.replace('careerPage','career');
+  if(!next||next===current)return;
+  if(!returning)trail.push(current);
+  returning=false;current=next;
+  if(next==='home')trail=[];
+  if(matchMedia('(max-width:1024px)').matches){close();window.scrollTo(0,0)}
+ }).observe(q('main'),{subtree:true,attributes:true,attributeFilter:['class']});
+ function close(){if(drawer.open)drawer.close()}
+ drawer.onclick=menu.onclick=e=>{
   const button=e.target.closest('button');
-  if(!button)return;
-  if(button.dataset.wpage){
-   const id=button.dataset.wpage,nav=q('.nav[data-page="'+id+'"]');
-   if(nav)nav.click();else if(id==='newyear')q('#openNewYear')?.click();else navigate(id);
-   close();window.scrollTo(0,0);return;
+  if(!button){if(e.target===drawer)close();return}
+  if(button.hasAttribute('data-open41')){drawer.showModal();return}
+  close();
+  if(button.hasAttribute('data-close41'))return;
+  let id=button.dataset.wpage;
+  if(button.hasAttribute('data-back41')){
+   if(q('#careerPage.active')&&q('.mr-career-tabs .active:not([data-career-tab=hub])')){q('[data-career-tab=hub]')?.click();window.scrollTo(0,0);return}
+   id=trail.pop()||'home';returning=id!==current;
   }
-  const expanded=button.getAttribute('aria-expanded')==='true';
-  close();if(!expanded){button.setAttribute('aria-expanded','true');q('#'+button.getAttribute('aria-controls')).hidden=false;}
+  const link=q('.nav[data-page="'+id+'"]');
+  if(link)link.click();else if(id==='newyear')q('#openNewYear')?.click();else navigate(id);
+  window.scrollTo(0,0);
  };
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- document.addEventListener('click',e=>{if(!menu.contains(e.target))close()});
 })();
